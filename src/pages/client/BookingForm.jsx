@@ -32,6 +32,7 @@ import { supabase } from "../../supabaseClient";
 import { apiFetch, todayPH } from "../../lib/api";
 import DatePicker from "../../components/DatePicker";
 import VenueMapPicker from "../../components/VenueMapPicker";
+import PlaceAutocomplete from "../../components/PlaceAutocomplete";
 import logoImage from "../../assets/livestream-logo.png";
 import MyBookings from "./MyBookings";
 
@@ -1181,6 +1182,29 @@ const BookingForm = () => {
   const [venuePin, setVenuePin] = useState(null);
   const [showMap, setShowMap] = useState(false);
 
+  // Client picked a suggestion from the venue dropdown: pin it and measure by road.
+  const handlePlaceSelect = async (place) => {
+    const text = place.label || place.name;
+    lastLookedUp.current = text.trim();
+    setVenue(text);
+    setDistanceLookup({ status: "loading", text: "Measuring distance from our office..." });
+    try {
+      const r = await apiFetch(`/bookings/pin-distance?lat=${place.lat}&lng=${place.lng}`);
+      setVenuePin({
+        lat: r.venue_lat,
+        lng: r.venue_lng,
+        address: text,
+        distanceKm: r.distance_km,
+        transportFee: r.transport_fee,
+      });
+      setVenueDistance(String(r.distance_km));
+      setDistanceLookup({ status: "ok", text: `${r.distance_km} km by road from our office` });
+    } catch (err) {
+      setVenuePin({ lat: place.lat, lng: place.lng, address: text });
+      setDistanceLookup({ status: "error", text: `${err.message}` });
+    }
+  };
+
   const handlePinConfirm = (pin) => {
     setVenuePin(pin);
     // Keep the venue name the client typed (e.g. "PICC Plenary Hall"); fill it in if empty.
@@ -1542,7 +1566,7 @@ const BookingForm = () => {
   // Measure automatically a moment after the client stops typing the venue.
   useEffect(() => {
     if (venuePin || venue.trim().length < 8) return undefined;
-    const timer = setTimeout(() => lookupDistance(venue), 1500);
+    const timer = setTimeout(() => lookupDistance(venue), 4000);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [venue]);
@@ -2199,20 +2223,19 @@ const BookingForm = () => {
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1.5">
                     Venue / Event Location *
                   </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. PICC Plenary Hall, Pasay City"
+                  <PlaceAutocomplete
                     value={venue}
-                    onChange={(e) => {
-                      setVenue(e.target.value);
+                    placeholder="Search venue, e.g. PICC Plenary Hall, Pasay City"
+                    onChange={(text) => {
+                      setVenue(text);
                       if (venuePin) {
                         // Typing a different place after pinning: measure from the text again.
                         setVenuePin(null);
                         lastLookedUp.current = "";
                       }
                     }}
-                    onBlur={() => !venuePin && lookupDistance()}
-                    className="w-full bg-[#090b10] border border-[#1e2638] rounded-xl px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-red-600"
+                    onSelect={handlePlaceSelect}
+                    inputClassName="w-full bg-[#090b10] border border-[#1e2638] rounded-xl py-3 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-red-600"
                   />
                   <div className="flex flex-wrap items-center gap-3 mt-1.5">
                     <button

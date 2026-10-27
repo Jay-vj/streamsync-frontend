@@ -208,7 +208,7 @@ const VenueMapPicker = ({ open, onClose, initial, onConfirm }) => {
       } finally {
         setSearching(false);
       }
-    }, 600);
+    }, 450);
     return () => clearTimeout(timer);
   }, [query, open]);
 
@@ -290,7 +290,10 @@ const VenueMapPicker = ({ open, onClose, initial, onConfirm }) => {
                     className="w-full text-left px-4 py-3 text-xs text-neutral-200 hover:bg-[#1b212f] flex items-start gap-2.5 border-b border-[#141824] last:border-0 cursor-pointer"
                   >
                     <MapPin size={14} className="text-red-500 shrink-0 mt-0.5" />
-                    <span>{r.label}</span>
+                    <span className="min-w-0">
+                      <span className="block font-bold text-white truncate">{r.name || r.label}</span>
+                      {r.detail && <span className="block text-[11px] text-neutral-500 truncate">{r.detail}</span>}
+                    </span>
                   </button>
                 ))}
                 {searchError && <p className="px-4 py-3 text-xs text-amber-500">{searchError}</p>}
