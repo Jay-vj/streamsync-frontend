@@ -10,11 +10,11 @@ const LEAFLET_VERSION = "1.9.4";
 const LEAFLET_CSS = `https://unpkg.com/leaflet@${LEAFLET_VERSION}/dist/leaflet.css`;
 const LEAFLET_JS = `https://unpkg.com/leaflet@${LEAFLET_VERSION}/dist/leaflet.js`;
 
-// Map pictures (tiles) come from OpenStreetMap: free, no key needed.
-// Search, distance and the route line come from OpenRouteService through our backend.
+// Everything is free OpenStreetMap: map pictures from openstreetmap.org, and (through our
+// backend) search from Photon and the road route from OSRM. No API key needed.
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Routing &copy; <a href="https://openrouteservice.org">openrouteservice.org</a>';
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Search: Photon · Route: OSRM';
 // Darkens the normal OpenStreetMap tiles so the map matches StreamSync's dark theme.
 const DARK_TILES_CSS =
   ".streamsync-dark-tiles{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}";
@@ -250,7 +250,7 @@ const VenueMapPicker = ({ open, onClose, initial, onConfirm }) => {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-0 sm:p-4">
       <div className="relative w-full max-w-3xl h-full sm:h-[85vh] bg-[#0e121a] sm:border border-[#1b212f] sm:rounded-2xl overflow-hidden flex flex-col font-['Montserrat',sans-serif] text-white">
         {/* Header + search */}
         <div className="p-4 border-b border-[#1b212f] space-y-3 relative z-[1001] bg-[#0e121a]">

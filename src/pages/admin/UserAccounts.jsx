@@ -372,7 +372,7 @@ const UserAccounts = () => {
 
         {/* Users Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-sm min-w-[820px]">
             <thead className="text-[10px] uppercase font-bold text-neutral-500 border-b border-neutral-800">
               <tr>
                 <th className="pb-4 px-2">USER</th>
@@ -488,7 +488,7 @@ const UserAccounts = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         {/* Role Permissions Box */}
-        <div className="bg-[#ff0000] rounded-2xl p-8 shadow-xl shadow-red-900/20">
+        <div className="bg-[#ff0000] rounded-2xl p-5 sm:p-8 shadow-xl shadow-red-900/20">
           <h2 className="text-white font-bold tracking-wide uppercase mb-6 text-lg">
             ROLE PERMISSIONS
           </h2>
@@ -518,7 +518,7 @@ const UserAccounts = () => {
         </div>
 
         {/* Recent Activity Box (from real account data) */}
-        <div className="bg-[#111111] border border-neutral-800 rounded-2xl p-8">
+        <div className="bg-[#111111] border border-neutral-800 rounded-2xl p-5 sm:p-8">
           <h2 className="text-white font-bold tracking-wide uppercase mb-6 text-lg">
             RECENT ACTIVITY
           </h2>
@@ -544,7 +544,7 @@ const UserAccounts = () => {
 
       {/* EDIT USER MODAL */}
       {selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#111111] border border-neutral-800 rounded-2xl w-full max-w-md p-6 relative">
             <button onClick={() => setSelectedUser(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white">
               <X size={20} />
@@ -604,7 +604,7 @@ const UserAccounts = () => {
 
       {/* ADD USER MODAL */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#111111] border border-neutral-800 rounded-2xl w-full max-w-md p-6 relative">
             <button onClick={() => setIsAddModalOpen(false)} className="absolute top-4 right-4 text-neutral-500 hover:text-white">
               <X size={20} />

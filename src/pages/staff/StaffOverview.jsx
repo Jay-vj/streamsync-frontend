@@ -266,7 +266,7 @@ const StaffOverview = ({ setActiveTab, staffName }) => {
       {/* Main grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Next Deployment */}
-        <div className="lg:col-span-8 bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-6">
+        <div className="lg:col-span-8 bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-6">
           <div className="flex items-center justify-between border-b border-[#1b212f] pb-4">
             <h3 className="text-xs font-black uppercase tracking-wider text-white">
               Next Deployment
@@ -401,7 +401,7 @@ const StaffOverview = ({ setActiveTab, staffName }) => {
       {/* CHECK-IN MODAL                                                  */}
       {/* ============================================================== */}
       {modalStep && next && (
-        <div className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-2xl bg-[#0c0e14] border border-[#1b212f] rounded-2xl overflow-hidden shadow-2xl text-white font-['Montserrat',sans-serif] animate-in fade-in zoom-in duration-150">
             {/* Header */}
             <div className="p-5 bg-[#090b10] border-b border-[#181f2e] flex items-center justify-between">
@@ -631,7 +631,7 @@ const StaffOverview = ({ setActiveTab, staffName }) => {
 
             {/* STEP 3: SUCCESS */}
             {modalStep === "success" && (
-              <div className="p-8 text-center space-y-5">
+              <div className="p-5 sm:p-8 text-center space-y-5">
                 <div className="w-16 h-16 rounded-full bg-emerald-950/60 border border-emerald-500 text-emerald-400 mx-auto flex items-center justify-center shadow-[0_0_25px_rgba(34,197,94,0.3)] animate-in zoom-in duration-200">
                   <Check size={32} />
                 </div>

@@ -456,7 +456,7 @@ const BillingPayments = () => {
       </div>
 
       {/* Sub-Navigation Tabs */}
-      <div className="flex items-center gap-8 border-b border-[#1b212f] text-xs font-black uppercase tracking-wider">
+      <div className="flex items-center gap-5 sm:gap-8 border-b border-[#1b212f] text-xs font-black uppercase tracking-wider overflow-x-auto">
         {[
           { key: "overview", label: "Payment Overview", icon: <TrendingUp size={14} /> },
           { key: "make-payment", label: "Make Payment", icon: <CreditCard size={14} /> },
@@ -487,7 +487,7 @@ const BillingPayments = () => {
           <h3 className="text-xs font-black uppercase tracking-wider text-white">Your Bookings & Invoices</h3>
 
           {rows.length === 0 && (
-            <div className="p-8 rounded-2xl bg-[#0f121a] border border-[#1b212f] text-center text-xs text-neutral-500">
+            <div className="p-5 sm:p-8 rounded-2xl bg-[#0f121a] border border-[#1b212f] text-center text-xs text-neutral-500">
               You don't have any bookings yet. Once you book a service, your invoice will appear here.
             </div>
           )}
@@ -839,7 +839,7 @@ const BillingPayments = () => {
       {/* MODAL: VIEW INVOICE                                       */}
       {/* ========================================================= */}
       {selectedInvoice && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-lg bg-[#0e121a] border border-[#20293d] rounded-2xl overflow-hidden shadow-2xl text-white font-['Montserrat',sans-serif]">
             <div className="p-6 border-b border-[#1b212f] flex items-center justify-between">
               <div>
@@ -920,7 +920,7 @@ const BillingPayments = () => {
       {/* MODAL: PAY (downpayment or balance)                       */}
       {/* ========================================================= */}
       {payModal && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-lg bg-[#0e121a] border border-[#20293d] rounded-2xl overflow-hidden shadow-2xl text-white font-['Montserrat',sans-serif]">
             <div className="p-6 border-b border-[#1b212f] flex items-center justify-between">
               <div>

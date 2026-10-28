@@ -31,6 +31,7 @@ import {
   Send,
   Calendar,
   X,
+  Menu,
 } from "lucide-react";
 // Change these lines:
 import { supabase } from "../supabaseClient";
@@ -64,6 +65,7 @@ const Home = () => {
   const [session, setSession] = useState(null);
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [activeSection, setActiveSection] = useState("home");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false); // phone menu
 
   // Modals & Cart State
   const [openSample, setOpenSample] = useState(null);
@@ -252,7 +254,7 @@ const Home = () => {
       <div className="min-h-screen font-['Poppins',sans-serif] relative bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white transition-colors duration-300">
         {/* --- TOP NAVBAR --- */}
         <nav className="fixed top-0 w-full z-50 bg-white/90 dark:bg-black/90 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 transition-colors duration-300">
-          <div className="max-w-[1400px] mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
             <div
               className="flex items-center gap-2 cursor-pointer"
               onClick={() =>
@@ -311,7 +313,8 @@ const Home = () => {
                   className="flex items-center gap-2 border border-neutral-300 dark:border-neutral-700 bg-neutral-100/80 dark:bg-neutral-900/80 hover:border-red-600 dark:hover:border-red-600 text-neutral-800 dark:text-neutral-200 hover:text-red-600 dark:hover:text-red-500 text-xs md:text-sm font-semibold py-2 px-4 rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow-red-600/10"
                 >
                   <LogIn size={16} className="text-red-600" />
-                  <span>Create Account / Sign In</span>
+                  <span className="hidden sm:inline">Create Account / Sign In</span>
+                  <span className="sm:hidden">Sign In</span>
                 </button>
               )}
 
@@ -321,12 +324,51 @@ const Home = () => {
                     .getElementById("contact")
                     .scrollIntoView({ behavior: "smooth" })
                 }
-                className="bg-[#ff0000] hover:bg-red-700 text-white text-xs md:text-sm font-bold py-2.5 px-6 rounded-full transition-all duration-200 shadow-md shadow-red-950/30 hover:scale-105 cursor-pointer"
+                className="hidden sm:inline-flex bg-[#ff0000] hover:bg-red-700 text-white text-xs md:text-sm font-bold py-2.5 px-6 rounded-full transition-all duration-200 shadow-md shadow-red-950/30 hover:scale-105 cursor-pointer"
+              >
+                Contact us
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen((o) => !o)}
+                className="md:hidden p-2 -mr-2 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-red-600 cursor-pointer"
+                aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              >
+                {mobileNavOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
+          </div>
+          {/* Phone menu */}
+          {mobileNavOpen && (
+            <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-6 py-3 space-y-1">
+              {navLinks.map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileNavOpen(false);
+                    document.getElementById(link.id)?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className={`block py-3 text-sm font-semibold border-b border-neutral-100 dark:border-neutral-900 last:border-0 ${
+                    activeSection === link.id ? "text-red-600" : "text-neutral-700 dark:text-neutral-200"
+                  }`}
+                >
+                  {link.name}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="w-full mt-2 bg-[#ff0000] hover:bg-red-700 text-white text-sm font-bold py-3 rounded-full cursor-pointer"
               >
                 Contact us
               </button>
             </div>
-          </div>
+          )}
         </nav>
 
         {/* --- HERO SECTION --- */}
@@ -355,7 +397,7 @@ const Home = () => {
                     .getElementById("contact")
                     ?.scrollIntoView({ behavior: "smooth" })
                 }
-                className="border border-red-600 text-white text-xs md:text-sm font-semibold tracking-[0.08em] uppercase px-8 py-4 rounded-lg hover:bg-red-600/20 transition font-['Montserrat',sans-serif] cursor-pointer"
+                className="border border-red-600 text-white text-xs md:text-sm font-semibold tracking-[0.08em] uppercase px-4 sm:px-8 py-4 rounded-lg hover:bg-red-600/20 transition font-['Montserrat',sans-serif] cursor-pointer"
               >
                 Book Now
               </button>
@@ -1366,7 +1408,7 @@ const Home = () => {
                       .getElementById("contact")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="bg-[#ff0000] hover:bg-red-700 text-white font-extrabold uppercase tracking-[0.12em] text-xs px-8 py-3 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg shadow-red-950/40 cursor-pointer"
+                  className="bg-[#ff0000] hover:bg-red-700 text-white font-extrabold uppercase tracking-[0.12em] text-xs px-4 sm:px-8 py-3 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg shadow-red-950/40 cursor-pointer"
                 >
                   Book Your Event
                 </button>
@@ -1484,7 +1526,7 @@ const Home = () => {
 
         {/* --- E-COMMERCE CATEGORY SHOPPING MODAL (EXACT 100% ZOOM FIT) --- */}
         {activeCategoryModal && equipmentCatalogs[activeCategoryModal] && (
-          <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+          <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-2 sm:p-4">
             <div className="w-full max-w-6xl h-[92vh] max-h-[850px] bg-[#0c1017] border border-[#20293a] rounded-2xl overflow-hidden relative font-['Poppins',sans-serif] shadow-2xl text-white flex flex-col">
               {/* 1. Header (Fixed, hindi naiipit) */}
               <div className="px-6 py-4 border-b border-[#1c2436] flex items-center justify-between bg-[#0e131d] shrink-0">
@@ -1628,7 +1670,7 @@ const Home = () => {
 
         {/* --- SAMPLE MODAL --- */}
         {openSample && (
-          <div className="fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
             <div className="w-full max-w-4xl bg-[#171717] border border-[#253147] rounded-2xl overflow-hidden relative font-['Poppins',sans-serif] shadow-2xl">
               <button
                 onClick={() => setOpenSample(null)}
@@ -1729,7 +1771,7 @@ const Home = () => {
 
         {/* --- AVAILABILITY CALENDAR MODAL --- */}
         {availabilityModalPkg && (
-          <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
             <div className="w-full max-w-xl bg-[#0c0f17] border border-[#253147] rounded-2xl overflow-hidden relative font-['Poppins',sans-serif] shadow-2xl text-white">
               <div className="p-6 border-b border-[#253147] flex items-center justify-between">
                 <div>

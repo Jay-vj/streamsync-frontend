@@ -809,6 +809,8 @@ const EquipmentChecklist = () => {
               </div>
 
               {/* Day Headers */}
+              <div className="overflow-x-auto">
+              <div className="min-w-[640px]">
               <div className="grid grid-cols-7 border-b border-[#1b212f] text-center text-[10px] font-bold text-neutral-500 uppercase tracking-widest py-3 bg-[#0b0e14]">
                 <div>SUN</div>
                 <div>MON</div>
@@ -856,6 +858,8 @@ const EquipmentChecklist = () => {
                     </div>
                   );
                 })}
+              </div>
+              </div>
               </div>
 
               {/* Color Legend */}
@@ -936,7 +940,7 @@ const EquipmentChecklist = () => {
                   <button
                     type="button"
                     onClick={startScanner}
-                    className="bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider py-3 px-8 rounded-xl transition cursor-pointer shadow-lg shadow-red-950/40"
+                    className="bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider py-3 px-4 sm:px-8 rounded-xl transition cursor-pointer shadow-lg shadow-red-950/40"
                   >
                     Start Scanning
                   </button>
@@ -1011,7 +1015,7 @@ const EquipmentChecklist = () => {
                   <button
                     type="button"
                     onClick={resetScan}
-                    className="bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider py-3 px-8 rounded-xl transition cursor-pointer shadow-lg shadow-red-950/40"
+                    className="bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider py-3 px-4 sm:px-8 rounded-xl transition cursor-pointer shadow-lg shadow-red-950/40"
                   >
                     Scan Another
                   </button>

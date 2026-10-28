@@ -527,7 +527,7 @@ const ClientProfile = ({ onRequestLogout }) => {
             <button
               type="submit"
               disabled={loading}
-              className="bg-[#ff0000] hover:bg-red-700 text-white font-black text-xs uppercase tracking-widest py-3.5 px-8 rounded-xl flex items-center gap-2 transition cursor-pointer shadow-lg shadow-red-950/40 disabled:opacity-50"
+              className="bg-[#ff0000] hover:bg-red-700 text-white font-black text-xs uppercase tracking-widest py-3.5 px-4 sm:px-8 rounded-xl flex items-center gap-2 transition cursor-pointer shadow-lg shadow-red-950/40 disabled:opacity-50"
             >
               <Save size={15} />
               <span>{loading ? "SAVING..." : "SAVE CHANGES"}</span>
@@ -687,7 +687,7 @@ const ClientProfile = ({ onRequestLogout }) => {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-sm bg-[#0e121a] border border-red-600/60 rounded-2xl p-6 text-center shadow-2xl">
             <AlertTriangle size={32} className="text-red-500 mx-auto mb-3" />
             <h3 className="text-base font-black uppercase text-white mb-2">

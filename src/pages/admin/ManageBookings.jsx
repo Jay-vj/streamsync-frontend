@@ -488,7 +488,7 @@ const ManageBookings = () => {
           {loading && <p className="text-neutral-500 text-sm">Loading bookings...</p>}
 
           {!loading && bookingRequests.length === 0 && (
-            <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-8 text-center text-neutral-400 text-sm">
+            <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-5 sm:p-8 text-center text-neutral-400 text-sm">
               {showArchived ? "No archived bookings." : "No booking requests in this view."}
             </div>
           )}
@@ -795,6 +795,8 @@ const ManageBookings = () => {
           </div>
 
           <div className="border border-[#1b212f] rounded-2xl overflow-hidden bg-[#090b10]">
+            <div className="overflow-x-auto">
+            <div className="min-w-[640px]">
             <div className="grid grid-cols-7 border-b border-[#1b212f] text-center text-[10px] font-bold text-neutral-500 uppercase tracking-widest py-3 bg-[#0b0e14]">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
                 <div key={d}>{d}</div>
@@ -842,6 +844,8 @@ const ManageBookings = () => {
                 </div>
               ))}
             </div>
+            </div>
+            </div>
           </div>
         </div>
       )}
@@ -864,7 +868,7 @@ const ManageBookings = () => {
           {cancelLoading && <p className="text-neutral-500 text-sm">Loading cancellations...</p>}
 
           {!cancelLoading && cancellationLogs.length === 0 && (
-            <div className="border border-[#1b212f] rounded-2xl bg-[#090b10] p-8 text-center text-neutral-400 text-sm">
+            <div className="border border-[#1b212f] rounded-2xl bg-[#090b10] p-5 sm:p-8 text-center text-neutral-400 text-sm">
               No cancellations recorded.
             </div>
           )}
@@ -953,7 +957,7 @@ const ManageBookings = () => {
 
       {/* ============================ CANCEL MODAL ============================ */}
       {cancelTarget && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-md bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-4 text-white">
             <div className="flex items-center justify-between border-b border-[#1b212f] pb-3">
               <h3 className="text-xs font-black uppercase tracking-wider">Cancel Booking</h3>

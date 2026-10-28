@@ -287,7 +287,7 @@ const LostItemsPanel = ({ equipment = [], isAdmin = false, onChanged }) => {
       </div>
 
       {resolving && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-md bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-4 text-white">
             <div className="flex items-center justify-between border-b border-[#1b212f] pb-3">
               <h3 className="text-xs font-black uppercase tracking-wider">

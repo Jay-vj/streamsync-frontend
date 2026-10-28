@@ -517,7 +517,7 @@ const SchedulingManagement = () => {
                 Loading your assignments...
               </p>
             ) : assignments.length === 0 ? (
-              <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-10 text-center text-xs text-neutral-400">
+              <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-5 sm:p-10 text-center text-xs text-neutral-400">
                 No upcoming assignments.
               </div>
             ) : (
@@ -653,7 +653,7 @@ const SchedulingManagement = () => {
 
       {/* Check-in QR modal */}
       {qrAssignment && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-sm bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-4 shadow-2xl text-white text-center">
             <div className="flex items-center justify-between border-b border-[#1b212f] pb-3">
               <div className="flex items-center gap-2 text-red-500 font-black text-sm uppercase">
@@ -705,7 +705,7 @@ const SchedulingManagement = () => {
 
       {/* Emergency modal */}
       {emergencyModalAssignment && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-md bg-[#0e121a] border border-orange-600/50 rounded-2xl p-6 space-y-4 shadow-2xl text-white">
             <div className="flex items-center justify-between border-b border-[#1b212f] pb-3">
               <div className="flex items-center gap-2 text-orange-500 font-black text-sm uppercase">

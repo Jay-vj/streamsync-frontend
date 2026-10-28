@@ -272,7 +272,7 @@ const MyBookings = () => {
         )}
 
         {!loading && bookings.length === 0 && (
-          <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-8 text-center text-neutral-400 text-sm">
+          <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-5 sm:p-8 text-center text-neutral-400 text-sm">
             You don't have any bookings yet.
           </div>
         )}
@@ -414,7 +414,7 @@ const MyBookings = () => {
       </div>
 
       {/* Need Help Box */}
-      <div className="mt-10 bg-[#ff0000] rounded-2xl p-7 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-red-950/40">
+      <div className="mt-10 bg-[#ff0000] rounded-2xl p-4 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-red-950/40">
         <div>
           <h3 className="text-lg font-black text-white uppercase tracking-wider mb-1">
             Need Help?
@@ -441,7 +441,7 @@ const MyBookings = () => {
 
       {/* --- EDIT EQUIPMENT MODAL (Screenshot Replica) --- */}
       {selectedBookingForEdit && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-xl bg-[#0e121a] border border-[#20293d] rounded-2xl overflow-hidden shadow-2xl text-white font-['Montserrat',sans-serif] animate-in fade-in zoom-in duration-200">
             {/* Header */}
             <div className="p-6 text-center border-b border-[#1b212f] relative">

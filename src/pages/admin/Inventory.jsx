@@ -632,7 +632,7 @@ const Inventory = () => {
             )}
 
             {!logsLoading && !logsError && filteredLogs.length === 0 && (
-              <div className="border border-[#1b212f] rounded-2xl bg-[#090b10] p-8 text-center text-neutral-400 text-sm">
+              <div className="border border-[#1b212f] rounded-2xl bg-[#090b10] p-5 sm:p-8 text-center text-neutral-400 text-sm">
                 No condition logs yet.
               </div>
             )}
@@ -715,6 +715,8 @@ const Inventory = () => {
               </button>
             </div>
 
+            <div className="overflow-x-auto">
+            <div className="min-w-[640px]">
             <div className="grid grid-cols-7 border-b border-[#1b212f] text-center text-[10px] font-bold text-neutral-500 uppercase tracking-widest py-3 bg-[#0b0e14]">
               {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((d) => (
                 <div key={d}>{d}</div>
@@ -751,6 +753,8 @@ const Inventory = () => {
                   </div>
                 </div>
               ))}
+            </div>
+            </div>
             </div>
 
             <div className="p-6 border-t border-[#1b212f] space-y-6">
@@ -814,7 +818,7 @@ const Inventory = () => {
 
       {/* ========================== MODAL: ADD EQUIPMENT ========================== */}
       {showAddEquipmentModal && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <form
             onSubmit={handleAddEquipmentSubmit}
             className="w-full max-w-md bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-4 shadow-2xl text-white"
@@ -906,7 +910,7 @@ const Inventory = () => {
 
       {/* ======================== MODAL: ADD CONDITION LOG ======================== */}
       {showAddLogModal && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <form
             onSubmit={handleAddLogSubmit}
             className="w-full max-w-md bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-4 shadow-2xl text-white"
@@ -998,7 +1002,7 @@ const Inventory = () => {
 
       {/* ==================== MODAL: SET UNAVAILABLE UNITS ==================== */}
       {statusModalItem && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <form
             onSubmit={handleStatusSubmit}
             className="w-full max-w-md bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-4 shadow-2xl text-white"
@@ -1077,7 +1081,7 @@ const Inventory = () => {
 
       {/* ============================ MODAL: VIEW QR ============================ */}
       {qrModalItem && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-sm bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-4 shadow-2xl text-white text-center">
             <div className="flex items-center justify-between border-b border-[#1b212f] pb-3">
               <h3 className="text-xs font-black uppercase tracking-wider text-white">

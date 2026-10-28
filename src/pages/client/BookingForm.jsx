@@ -27,6 +27,7 @@ import {
   ChevronDown,
   ChevronUp,
   MapPin,
+  Menu,
 } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { apiFetch, todayPH } from "../../lib/api";
@@ -1181,6 +1182,7 @@ const BookingForm = () => {
   // Pin dropped on the map picker: { lat, lng, address, distanceKm, transportFee }
   const [venuePin, setVenuePin] = useState(null);
   const [showMap, setShowMap] = useState(false);
+  const [navOpen, setNavOpen] = useState(false); // mobile menu
 
   // Client picked a suggestion from the venue dropdown: pin it and measure by road.
   const handlePlaceSelect = async (place) => {
@@ -1904,10 +1906,18 @@ const BookingForm = () => {
   return (
     <div className="min-h-screen font-['Montserrat',sans-serif] bg-[#090b10] text-white flex flex-col">
       {/* Top Navbar */}
-      <header className="w-full bg-[#090b10] px-8 py-4 flex items-center justify-between border-b border-[#1b212f] sticky top-0 z-40">
-        <div className="flex items-center gap-3.5">
+      <header className="w-full bg-[#090b10] px-4 sm:px-6 lg:px-8 py-3 sm:py-4 flex items-center justify-between gap-3 border-b border-[#1b212f] sticky top-0 z-40">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setNavOpen(true)}
+            className="lg:hidden -ml-1 p-2 rounded-xl text-neutral-300 hover:text-white hover:bg-[#151924] cursor-pointer"
+            aria-label="Open menu"
+          >
+            <Menu size={20} />
+          </button>
           <div
-            className="flex items-center cursor-pointer"
+            className="flex items-center cursor-pointer shrink-0"
             onClick={() => navigate("/client-main")}
           >
             <img
@@ -1916,15 +1926,15 @@ const BookingForm = () => {
               className="w-8 h-8 object-contain"
             />
           </div>
-          <span className="text-neutral-700 text-sm">|</span>
-          <span className="text-xs font-bold text-neutral-400 tracking-[0.16em] uppercase">
+          <span className="text-neutral-700 text-sm hidden sm:inline">|</span>
+          <span className="text-[10px] sm:text-xs font-bold text-neutral-400 tracking-[0.16em] uppercase truncate">
             Client Portal
           </span>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3 sm:gap-6 shrink-0">
                  <div className="flex items-center gap-3.5">
-            <div className="text-right">
+            <div className="text-right hidden md:block">
               <p className="text-xs font-bold leading-tight text-white capitalize">
                 {userData.fullName || "User"}
               </p>
@@ -1942,7 +1952,7 @@ const BookingForm = () => {
             className="flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-500 transition cursor-pointer"
           >
             <LogOut size={15} />
-            <span>LOGOUT</span>
+            <span className="hidden sm:inline">LOGOUT</span>
           </button>
         </div>
       </header>
@@ -1950,9 +1960,28 @@ const BookingForm = () => {
       <div className="h-[1.5px] w-full bg-red-600"></div>
 
       {/* Main Container */}
-      <div className="flex-1 flex max-w-[1720px] w-full mx-auto px-8 py-8 gap-8">
-        {/* Navigation Sidebar */}
-        <aside className="w-60 shrink-0 space-y-2.5">
+      <div className="flex-1 flex max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-8 gap-8">
+        {/* Mobile: dark backdrop behind the slide-in menu */}
+        {navOpen && (
+          <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden" onClick={() => setNavOpen(false)} />
+        )}
+        {/* Navigation Sidebar (slide-in menu on phones) */}
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#090b10] border-r border-[#1b212f] p-4 pt-5 space-y-2.5 overflow-y-auto transition-transform duration-200 lg:static lg:z-auto lg:w-60 lg:max-w-none lg:shrink-0 lg:bg-transparent lg:border-0 lg:p-0 lg:overflow-visible lg:translate-x-0 ${
+            navOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between mb-3 lg:hidden">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-500">Menu</span>
+            <button
+              type="button"
+              onClick={() => setNavOpen(false)}
+              className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-[#151924] cursor-pointer"
+              aria-label="Close menu"
+            >
+              <X size={18} />
+            </button>
+          </div>
           <button
             onClick={() => navigate("/client/dashboard")}
             className="w-full flex items-center gap-3.5 px-5 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-wider bg-[#0f121a]/80 text-neutral-400 hover:text-white hover:bg-[#151924] border border-[#1b212f] transition cursor-pointer"
@@ -1988,7 +2017,7 @@ const BookingForm = () => {
         </aside>
 
         {/* Central Form Container */}
-        <main className="flex-1 max-w-5xl space-y-8 pb-24">
+        <main className="flex-1 min-w-0 max-w-5xl space-y-6 sm:space-y-8 pb-24">
           <div>
             <h1 className="text-3xl font-black uppercase tracking-wide text-white">
               Book a Service
@@ -2083,7 +2112,7 @@ const BookingForm = () => {
           </div>
 
           {/* 1. EVENT DETAILS FORM SECTION */}
-          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-6">
+          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-6">
             <h2 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
               <Calendar size={16} className="text-red-500" />
               Event Details
@@ -2314,7 +2343,7 @@ const BookingForm = () => {
           </section>
 
           {/* 2. SERVICES REQUIRED SECTION */}
-          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-5">
+          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-5">
             <div>
               <h2 className="text-sm font-black uppercase tracking-wider text-white">
                 Services Required
@@ -2367,7 +2396,7 @@ const BookingForm = () => {
           </section>
 
           {/* 3. EQUIPMENT PACKAGES AND INVENTORY */}
-          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-5">
+          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-black uppercase tracking-wider text-white">
@@ -2629,7 +2658,7 @@ const BookingForm = () => {
           </section>
 
           {/* 4. INITIAL QUOTATION FOR OFFICIAL CONTRACT */}
-          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-5">
+          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-5">
             <div className="flex items-center justify-between border-b border-[#1b212f] pb-4">
               <div>
                 <h2 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
@@ -2780,7 +2809,7 @@ const BookingForm = () => {
           </section>
 
           {/* 5. SPECIAL INSTRUCTIONS / NOTES */}
-          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-3">
+          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-3">
             <h2 className="text-sm font-black uppercase tracking-wider text-white">
               Special Instructions / Notes
             </h2>
@@ -2794,7 +2823,7 @@ const BookingForm = () => {
           </section>
 
           {/* 6. DOWNPAYMENT METHODS */}
-          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-6">
+          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-6">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-xl bg-red-600/20 border border-red-600/30 text-red-500 flex items-center justify-center shrink-0 mt-0.5">
                 <QrCode size={16} />
@@ -3064,7 +3093,7 @@ const BookingForm = () => {
           </section>
 
           {/* 7. CANCELLATION POLICY */}
-          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-4">
+          <section className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-4">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-red-600"></div>
               <h2 className="text-sm font-black uppercase tracking-wider text-white">
@@ -3209,7 +3238,7 @@ const BookingForm = () => {
 
       {/* AI Equipment Suggester Modal */}
       {showAiModal && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-xl bg-[#0e111a] border border-[#242b3d] rounded-2xl overflow-hidden shadow-2xl text-white font-['Montserrat',sans-serif] animate-in fade-in zoom-in duration-200">
             <div className="p-5 border-b border-[#1c2233] flex items-center justify-between bg-[#111522]">
               <div className="flex items-center gap-3">
@@ -3360,7 +3389,7 @@ const BookingForm = () => {
       {/* Lightbox Modal */}
       {showReceiptLightbox && receiptPreviewUrl && (
         <div
-          className="fixed inset-0 z-[110] bg-black/90 backdrop-blur-sm flex items-center justify-center p-6"
+          className="fixed inset-0 z-[110] bg-black/90 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-6"
           onClick={() => setShowReceiptLightbox(false)}
         >
           <button

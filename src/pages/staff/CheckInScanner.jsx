@@ -330,7 +330,7 @@ const CheckInScanner = () => {
 
       {/* STEP 3: DONE */}
       {step === "done" && details && (
-        <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-8 text-center space-y-5 max-w-xl">
+        <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-5 sm:p-8 text-center space-y-5 max-w-xl">
           <div className="w-16 h-16 rounded-full bg-emerald-950/60 border border-emerald-500 text-emerald-400 mx-auto flex items-center justify-center shadow-[0_0_25px_rgba(34,197,94,0.3)]">
             <Check size={32} />
           </div>

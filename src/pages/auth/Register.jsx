@@ -301,7 +301,7 @@ const RegisterPage = () => {
 
       {/* --- TERMS & CONDITIONS MODAL --- */}
       {showTermsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#111111] border border-neutral-800 w-full max-w-4xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
             <div className="flex justify-between items-center p-6 border-b border-neutral-800">
               <div className="flex items-center gap-3">

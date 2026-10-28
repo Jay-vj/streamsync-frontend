@@ -420,7 +420,7 @@ const AdminBilling = () => {
       )}
 
       {/* Tabs */}
-      <div className="flex items-center gap-8 border-b border-neutral-800 mb-8">
+      <div className="flex items-center gap-5 sm:gap-8 border-b border-neutral-800 mb-8 overflow-x-auto">
         {[
           { id: "client_payments", label: "CLIENT PAYMENTS" },
           { id: "staff_payroll", label: "STAFF PAYROLL" },
@@ -474,7 +474,7 @@ const AdminBilling = () => {
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <div className="relative w-64">
+            <div className="relative w-full sm:w-64">
               <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-500" />
               <input
                 type="text"
@@ -489,8 +489,8 @@ const AdminBilling = () => {
             </div>
           </div>
 
-          <div className="bg-[#161616] border border-neutral-800 rounded-xl overflow-hidden">
-            <table className="w-full text-left text-sm">
+          <div className="bg-[#161616] border border-neutral-800 rounded-xl overflow-x-auto">
+            <table className="w-full text-left text-sm min-w-[720px]">
               <thead className="bg-[#111111] text-[10px] uppercase font-bold text-neutral-500 border-b border-neutral-800">
                 <tr>
                   <th className="px-6 py-4">INVOICE ID</th>
@@ -636,7 +636,7 @@ const AdminBilling = () => {
           </div>
 
           <div className="flex items-center justify-between">
-            <div className="relative w-64">
+            <div className="relative w-full sm:w-64">
               <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-500" />
               <input
                 type="text"
@@ -663,8 +663,8 @@ const AdminBilling = () => {
             </div>
           </div>
 
-          <div className="bg-[#161616] border border-neutral-800 rounded-xl overflow-hidden">
-            <table className="w-full text-left text-sm">
+          <div className="bg-[#161616] border border-neutral-800 rounded-xl overflow-x-auto">
+            <table className="w-full text-left text-sm min-w-[720px]">
               <thead className="bg-[#111111] text-[10px] uppercase font-bold text-neutral-500 border-b border-neutral-800">
                 <tr>
                   <th className="px-6 py-4">PAYROLL ID</th>
@@ -746,7 +746,7 @@ const AdminBilling = () => {
       {/* LOYALTY & DISCOUNTS */}
       {activeTab === "loyalty_discounts" && (
         <div className="space-y-6">
-          <div className="bg-[#161616] border border-neutral-800 rounded-xl overflow-hidden">
+          <div className="bg-[#161616] border border-neutral-800 rounded-xl overflow-x-auto">
             <div className="p-6 border-b border-neutral-800 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-white mb-1">Discount & Loyalty Rules</h2>
@@ -760,7 +760,7 @@ const AdminBilling = () => {
               </button>
             </div>
 
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-sm min-w-[720px]">
               <thead className="bg-[#111111] text-[10px] uppercase font-bold text-neutral-500 border-b border-neutral-800">
                 <tr>
                   <th className="px-6 py-4 w-1/3">RULE NAME</th>
@@ -826,7 +826,7 @@ const AdminBilling = () => {
 
       {/* ADD RULE MODAL */}
       {isRuleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#111111] border border-neutral-800 rounded-2xl w-full max-w-md p-6 relative">
             <button onClick={() => setIsRuleModalOpen(false)} className="absolute top-4 right-4 text-neutral-500 hover:text-white">
               <X size={20} />
@@ -875,7 +875,7 @@ const AdminBilling = () => {
 
       {/* INVOICE DETAILS MODAL */}
       {selectedInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#111111] border border-neutral-800 rounded-2xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
             <button onClick={() => setSelectedInvoice(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white">
               <X size={20} />
@@ -973,7 +973,7 @@ const AdminBilling = () => {
 
       {/* PAYROLL SUMMARY MODAL */}
       {selectedPayroll && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#111111] border border-neutral-800 rounded-2xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
             <button onClick={() => setSelectedPayroll(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white">
               <X size={20} />
@@ -1044,7 +1044,7 @@ const AdminBilling = () => {
 
       {/* PAY RATES MODAL */}
       {isRatesOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#111111] border border-neutral-800 rounded-2xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
             <button onClick={() => setIsRatesOpen(false)} className="absolute top-4 right-4 text-neutral-500 hover:text-white">
               <X size={20} />
@@ -1117,7 +1117,7 @@ const AdminBilling = () => {
       {/* PAYMENT PROOF VIEWER */}
       {proofView && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[70] flex items-start sm:items-center justify-center overflow-y-auto bg-black/90 backdrop-blur-sm p-4"
           onClick={() => setProofView(null)}
         >
           <div
@@ -1193,7 +1193,7 @@ const AdminBilling = () => {
         };
         const cfg = configs[type];
         return (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[60] flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
             <div className="bg-[#111111] border border-neutral-800 rounded-2xl w-full max-w-sm p-6 text-center">
               <h3 className="text-base font-bold text-white mb-2">{cfg.title}</h3>
               <p className="text-xs text-neutral-400 mb-4">{cfg.text}</p>

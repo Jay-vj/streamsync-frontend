@@ -310,7 +310,7 @@ const AdminOverview = ({ setActiveTab }) => {
 
       {/* Recent bookings + system alerts */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8 bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 space-y-6">
+        <div className="xl:col-span-8 bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 space-y-6">
           <div className="flex items-center justify-between border-b border-[#1b212f] pb-4">
             <h3 className="text-xs font-black uppercase tracking-wider text-white">
               Recent Bookings
@@ -372,7 +372,7 @@ const AdminOverview = ({ setActiveTab }) => {
           </div>
         </div>
 
-        <div className="xl:col-span-4 bg-[#0f121a] border border-[#1b212f] rounded-2xl p-7 flex flex-col justify-between space-y-8">
+        <div className="xl:col-span-4 bg-[#0f121a] border border-[#1b212f] rounded-2xl p-4 sm:p-7 flex flex-col justify-between space-y-8">
           <div>
             <div className="flex items-center gap-2 border-b border-[#1b212f] pb-4 mb-6">
               <Activity size={16} className="text-red-600" />

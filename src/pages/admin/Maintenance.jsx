@@ -377,7 +377,7 @@ const Maintenance = () => {
             {loading && <p className="text-neutral-500 text-sm">Loading...</p>}
 
             {!loading && filteredQueue.length === 0 && (
-              <div className="bg-[#090b10] border border-[#1b212f] rounded-2xl p-8 text-center text-neutral-400 text-sm">
+              <div className="bg-[#090b10] border border-[#1b212f] rounded-2xl p-5 sm:p-8 text-center text-neutral-400 text-sm">
                 No open issues right now.
               </div>
             )}
@@ -457,7 +457,7 @@ const Maintenance = () => {
         {activeTab === "logs" && (
           <div className="overflow-x-auto border border-[#1b212f] rounded-2xl bg-[#090b10]">
             {resolvedLogs.length === 0 ? (
-              <div className="p-8 text-center text-neutral-400 text-sm">
+              <div className="p-5 sm:p-8 text-center text-neutral-400 text-sm">
                 No resolved logs yet.
               </div>
             ) : (
@@ -579,7 +579,7 @@ const Maintenance = () => {
 
       {/* --- MARK RESOLVED MODAL (replaces window.prompt, which some browser contexts block) --- */}
       {resolvingLog && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-md bg-[#0e121a] border border-[#20293d] rounded-2xl overflow-hidden shadow-2xl text-white font-['Montserrat',sans-serif]">
             <div className="p-5 border-b border-[#1b212f] flex items-center justify-between">
               <h3 className="text-sm font-black uppercase tracking-wider text-white">
@@ -631,7 +631,7 @@ const Maintenance = () => {
 
       {/* --- REPORT ISSUE MODAL --- */}
       {showReportModal && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-md bg-[#0e121a] border border-[#20293d] rounded-2xl overflow-hidden shadow-2xl text-white font-['Montserrat',sans-serif]">
             <div className="p-5 border-b border-[#1b212f] flex items-center justify-between">
               <h3 className="text-sm font-black uppercase tracking-wider text-white">

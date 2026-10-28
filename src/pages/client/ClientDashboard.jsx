@@ -21,6 +21,7 @@ import {
   X,
   Download,
   AlertTriangle,
+  Menu,
 } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { apiFetch, apiDownload, peso } from "../../lib/api";
@@ -32,6 +33,7 @@ import ChatbotModal from "./ChatbotModal";
 const ClientDashboard = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("overview");
+  const [navOpen, setNavOpen] = useState(false); // mobile menu
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -341,24 +343,32 @@ const ClientDashboard = () => {
   return (
     <div className="min-h-screen font-['Montserrat',sans-serif] bg-[#090b10] text-white flex flex-col">
       {/* --- TOP NAVBAR --- */}
-      <header className="w-full bg-[#090b10] px-8 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3.5">
+      <header className="w-full bg-[#090b10] px-4 sm:px-6 lg:px-8 py-3 sm:py-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setNavOpen(true)}
+            className="lg:hidden -ml-1 p-2 rounded-xl text-neutral-300 hover:text-white hover:bg-[#151924] cursor-pointer"
+            aria-label="Open menu"
+          >
+            <Menu size={20} />
+          </button>
           <div
-            className="flex items-center cursor-pointer"
+            className="flex items-center cursor-pointer shrink-0"
             onClick={() => navigate("/client-main")}
           >
             <img src={logoImage} alt="Logo" className="w-8 h-8 object-contain" />
           </div>
-          <span className="text-neutral-700 text-sm">|</span>
-          <span className="text-xs font-bold text-neutral-400 tracking-[0.16em] uppercase">
+          <span className="text-neutral-700 text-sm hidden sm:inline">|</span>
+          <span className="text-[10px] sm:text-xs font-bold text-neutral-400 tracking-[0.16em] uppercase truncate">
             Client Portal
           </span>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3 sm:gap-6 shrink-0">
                  {/* User Profile Info with Dynamic Initials */}
           <div className="flex items-center gap-3.5">
-            <div className="text-right">
+            <div className="text-right hidden md:block">
               <p className="text-xs font-bold leading-tight text-white capitalize">
                 {userData.fullName || "Loading..."}
               </p>
@@ -376,7 +386,7 @@ const ClientDashboard = () => {
   className="flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-500 transition cursor-pointer"
 >
   <LogOut size={15} />
-  <span>LOGOUT</span>
+  <span className="hidden sm:inline">LOGOUT</span>
 </button>
         </div>
       </header>
@@ -385,9 +395,28 @@ const ClientDashboard = () => {
       <div className="h-[1.5px] w-full bg-red-600"></div>
 
       {/* --- MAIN DASHBOARD LAYOUT --- */}
-      <div className="flex-1 flex max-w-[1720px] w-full mx-auto px-8 py-8 gap-8">
+      <div className="flex-1 flex max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-8 gap-8">
         {/* --- LEFT SIDEBAR --- */}
-        <aside className="w-60 shrink-0 space-y-2.5">
+        {/* Mobile: dark backdrop behind the slide-in menu */}
+        {navOpen && (
+          <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden" onClick={() => setNavOpen(false)} />
+        )}
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#090b10] border-r border-[#1b212f] p-4 pt-5 space-y-2.5 overflow-y-auto transition-transform duration-200 lg:static lg:z-auto lg:w-60 lg:max-w-none lg:shrink-0 lg:bg-transparent lg:border-0 lg:p-0 lg:overflow-visible lg:translate-x-0 ${
+            navOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between mb-3 lg:hidden">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-500">Menu</span>
+            <button
+              type="button"
+              onClick={() => setNavOpen(false)}
+              className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-[#151924] cursor-pointer"
+              aria-label="Close menu"
+            >
+              <X size={18} />
+            </button>
+          </div>
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -399,6 +428,7 @@ const ClientDashboard = () => {
                   } else {
                     setActiveTab(item.id);
                   }
+                  setNavOpen(false);
                 }}
                 className={`w-full flex items-center gap-3.5 px-5 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all duration-200 cursor-pointer ${
                   isActive
@@ -414,7 +444,7 @@ const ClientDashboard = () => {
         </aside>
 
         {/* --- RIGHT CONTENT VIEW --- */}
-        <main className="flex-1">
+        <main className="flex-1 min-w-0">
           {/* ==================== 1. TAB: OVERVIEW ==================== */}
           {activeTab === "overview" && (
             <div className="space-y-6">
@@ -663,7 +693,7 @@ const ClientDashboard = () => {
                 )}
 
                 {!bookingsLoading && bookingsList.length === 0 && (
-                  <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-8 text-center text-neutral-400 text-sm">
+                  <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-5 sm:p-8 text-center text-neutral-400 text-sm">
                     You don't have any bookings yet.
                   </div>
                 )}
@@ -843,7 +873,7 @@ const ClientDashboard = () => {
               </div>
 
               {/* Need Help Box */}
-              <div className="mt-10 bg-[#ff0000] rounded-2xl p-7 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-red-950/40">
+              <div className="mt-10 bg-[#ff0000] rounded-2xl p-4 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-red-950/40">
                 <div>
                   <h3 className="text-lg font-black text-white uppercase tracking-wider mb-1">
                     Need Help?
@@ -884,7 +914,7 @@ const ClientDashboard = () => {
 
       {/* --- EDIT EQUIPMENT MODAL --- */}
       {selectedBookingForEdit && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-xl bg-[#0e121a] border border-[#20293d] rounded-2xl overflow-hidden shadow-2xl text-white font-['Montserrat',sans-serif] animate-in fade-in zoom-in duration-200">
             <div className="p-6 text-center border-b border-[#1b212f] relative">
               <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#142340] border border-[#223963] text-blue-400 flex items-center justify-center">
@@ -996,7 +1026,7 @@ const ClientDashboard = () => {
 
       {/* Cancel booking modal */}
       {cancelTarget && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-md bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-4 text-white">
             <div className="flex items-center justify-between border-b border-[#1b212f] pb-3">
               <h3 className="text-xs font-black uppercase tracking-wider">Cancel Booking</h3>
@@ -1091,8 +1121,8 @@ const ClientDashboard = () => {
 
       {/* --- LOGOUT CONFIRMATION MODAL (Matching Screenshot) --- */}
 {showLogoutModal && (
-  <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div className="w-full max-w-sm bg-black border-2 border-red-600/80 rounded-2xl p-7 text-center shadow-[0_0_25px_rgba(255,0,0,0.25)] animate-in fade-in zoom-in duration-150">
+  <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
+    <div className="w-full max-w-sm bg-black border-2 border-red-600/80 rounded-2xl p-4 sm:p-7 text-center shadow-[0_0_25px_rgba(255,0,0,0.25)] animate-in fade-in zoom-in duration-150">
       <h3 className="text-base font-bold text-white mb-6">
         Are you sure you want to log-out?
       </h3>

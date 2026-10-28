@@ -255,7 +255,7 @@ const StaffDeployment = () => {
       {loading && <p className="text-neutral-500 text-sm">Loading events...</p>}
 
       {!loading && events.length === 0 && (
-        <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-8 text-center text-neutral-400 text-sm">
+        <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-5 sm:p-8 text-center text-neutral-400 text-sm">
           No confirmed events need staffing right now.
         </div>
       )}
@@ -364,7 +364,7 @@ const StaffDeployment = () => {
       </div>
 
       {/* Bottom Field Operations Banner (unchanged — informational only) */}
-      <div className="bg-[#ff0000] rounded-2xl p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl shadow-red-950/40">
+      <div className="bg-[#ff0000] rounded-2xl p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl shadow-red-950/40">
         <div className="space-y-4">
           <h3 className="text-white font-black text-sm uppercase tracking-widest">
             Field Operations Features
@@ -397,7 +397,7 @@ const StaffDeployment = () => {
       {/* MODAL: SUGGEST / ASSIGN STAFF                                  */}
       {/* ============================================================== */}
       {modalEvent && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <div className="w-full max-w-lg bg-[#0e121a] border border-[#1b212f] rounded-2xl p-6 space-y-5 shadow-2xl text-white max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#1b212f] pb-3">
               <div>

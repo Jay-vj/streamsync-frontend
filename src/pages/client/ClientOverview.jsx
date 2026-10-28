@@ -49,7 +49,7 @@ const ClientOverview = ({ setActiveTab }) => {
       {/* Bottom Row Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Recent Bookings */}
-        <div className="lg:col-span-3 bg-white dark:bg-[#121212] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-8 shadow-sm dark:shadow-none transition-colors">
+        <div className="lg:col-span-3 bg-white dark:bg-[#121212] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 sm:p-8 shadow-sm dark:shadow-none transition-colors">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-sm font-bold tracking-widest uppercase text-neutral-900 dark:text-white">Recent Bookings</h3>
             <button onClick={() => setActiveTab("bookings")} className="text-xs font-bold text-red-600 flex items-center gap-1 hover:text-red-500 transition">
@@ -95,7 +95,7 @@ const ClientOverview = ({ setActiveTab }) => {
         </div>
 
         {/* Quick Actions */}
-        <div className="lg:col-span-2 bg-neutral-50 dark:bg-[#0a0a0a] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-8 shadow-sm dark:shadow-none transition-colors">
+        <div className="lg:col-span-2 bg-neutral-50 dark:bg-[#0a0a0a] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 sm:p-8 shadow-sm dark:shadow-none transition-colors">
           <h3 className="text-sm font-bold tracking-widest uppercase mb-6 text-neutral-900 dark:text-white">Quick Actions</h3>
           
           <div className="grid grid-cols-2 gap-4 mb-4">

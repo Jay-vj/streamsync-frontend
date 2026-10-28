@@ -561,7 +561,7 @@ const StaffMaintenance = () => {
 
       {/* Flag Equipment Issue Modal */}
       {showFlagModal && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <form
             onSubmit={handleFlagSubmit}
             className="w-full max-w-md bg-[#0e121a] border border-red-600/50 rounded-2xl p-6 space-y-4 shadow-2xl text-white animate-in zoom-in duration-150"
@@ -663,7 +663,7 @@ const StaffMaintenance = () => {
 
       {/* Complete Work Modal */}
       {completeTask && (
-        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-4">
           <form
             onSubmit={submitComplete}
             className="w-full max-w-md bg-[#0e121a] border border-emerald-600/50 rounded-2xl p-6 space-y-4 shadow-2xl text-white animate-in zoom-in duration-150"
