@@ -3,6 +3,8 @@ import {
   DollarSign, Calendar, Box, Users, TrendingUp, Activity,
   BarChart2, Zap, Download, X, RefreshCw
 } from "lucide-react";
+import ExportMenu from "../../components/ExportMenu";
+import { exportTable } from "../../lib/api";
 import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, ComposedChart, Area,
   XAxis, YAxis, Tooltip, CartesianGrid
@@ -177,15 +179,52 @@ const Analytics = () => {
     }
   };
 
-  const handleExportCSV = () => {
-    const csvContent = "Event,Client,Amount,Status,Date\n" + 
-      paymentData.map(p => `${p.event},${p.client},${p.amount},${p.status},${p.date}`).join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "STREAMSYNC_Analytics_Report.csv";
-    a.click();
+  // Export the real analytics data (last 12 months + the ARIMA forecast) as PDF, Excel or CSV.
+  const handleExport = async (format) => {
+    const months = revenueBookings?.months || [];
+    const rows = [
+      ...months.map((m) => ({
+        month: formatMonth(m.period),
+        kind: "Actual",
+        bookings: m.bookings,
+        range: "",
+        estimated: m.estimated_revenue,
+        verified: m.actual_revenue,
+      })),
+      ...(series?.forecast || []).map((f) => ({
+        month: formatMonth(f.period),
+        kind: "Forecast",
+        bookings: f.predicted,
+        range: f.lower != null ? `${f.lower} – ${f.upper}` : "",
+        estimated: null,
+        verified: null,
+      })),
+    ];
+    if (!rows.length) throw new Error("The analytics data is still loading. Try again in a moment.");
+    const t = revenueBookings?.totals || {};
+    await exportTable(format, {
+      title: "Analytics Report",
+      subtitle: `Bookings and revenue, last ${months.length} months + ${series?.forecast?.length || 0}-month ARIMA forecast (${series?.label || "all events"})`,
+      columns: [
+        { key: "month", label: "Month" },
+        { key: "kind", label: "Type" },
+        { key: "bookings", label: "Bookings", type: "number" },
+        { key: "range", label: "80% forecast range" },
+        { key: "estimated", label: "Estimated revenue", type: "money" },
+        { key: "verified", label: "Verified revenue", type: "money" },
+      ],
+      rows,
+      summary: [
+        { label: "Bookings (12 months)", value: t.bookings ?? months.reduce((a, m) => a + (m.bookings || 0), 0), type: "number" },
+        { label: "Estimated revenue", value: t.estimated_revenue ?? 0, type: "money" },
+        { label: "Verified revenue", value: t.actual_revenue ?? 0, type: "money" },
+        { label: "Forecast, next months", value: arimaMeta.projected, type: "number" },
+        { label: "Model accuracy (MAPE)", value: headlineAcc?.mape != null ? `${Number(headlineAcc.mape).toFixed(1)}%` : "n/a" },
+      ],
+      notes:
+        "Actual months: quotation dataset + StreamSync bookings by event date. Estimated revenue uses the placeholder " +
+        "rate card; verified revenue is payments confirmed in StreamSync. Forecast: ARIMA model on monthly bookings.",
+    });
   };
 
   // Pretty-print "2026-10" as "Oct '26"
@@ -201,12 +240,7 @@ const Analytics = () => {
       {/* Top Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold uppercase tracking-wide">ANALYTICS DASHBOARD</h1>
-        <button 
-          onClick={handleExportCSV}
-          className="flex items-center gap-2 border border-red-900/50 hover:bg-red-950/30 text-red-500 px-4 py-2 rounded-lg text-xs font-bold tracking-wide transition-colors"
-        >
-          <Download size={14} /> EXPORT REPORT
-        </button>
+        <ExportMenu onExport={handleExport} />
       </div>
 
       {/* KPI Cards */}

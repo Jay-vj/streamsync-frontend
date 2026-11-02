@@ -30,24 +30,64 @@ export const apiFetch = async (path, { method = "GET", body, auth = true } = {})
   return data;
 };
 
-/** Download a file (PDF / Excel / CSV) from an authenticated endpoint. */
-export const apiDownload = async (path, fallbackName = "download") => {
-  const res = await fetch(`${API_URL}${path}`, { headers: await authHeaders() });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.detail || `Download failed (${res.status})`);
-  }
-  const blob = await res.blob();
-  const disposition = res.headers.get("Content-Disposition") || "";
-  const match = disposition.match(/filename="?([^";]+)"?/);
+// Save a Blob as a file. The link is added to the page and removed a moment later,
+// which Firefox and Safari need for the download to start.
+export const saveBlob = (blob, filename) => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = match ? match[1] : fallbackName;
+  a.download = filename;
+  a.rel = "noopener";
   document.body.appendChild(a);
   a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 1500);
+};
+
+const filenameFrom = (res, fallback) => {
+  const disposition = res.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="?([^";]+)"?/);
+  return match ? match[1] : fallback;
+};
+
+const downloadError = async (res) => {
+  const data = await res.json().catch(() => ({}));
+  const detail = Array.isArray(data.detail) ? data.detail.map((d) => d.msg).join(", ") : data.detail;
+  return new Error(detail || `Download failed (${res.status})`);
+};
+
+/** Download a file (PDF / Excel / CSV) from an authenticated GET endpoint. */
+export const apiDownload = async (path, fallbackName = "download") => {
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, { headers: await authHeaders() });
+  } catch {
+    throw new Error("Can't reach the server. If it was idle, wait 30 seconds and try again.");
+  }
+  if (!res.ok) throw await downloadError(res);
+  saveBlob(await res.blob(), filenameFrom(res, fallbackName));
+};
+
+/**
+ * Export a table shown on a page as a branded PDF, Excel or CSV file.
+ * table = { title, subtitle, columns: [{key, label, type: "text"|"number"|"money"}], rows, summary, notes }
+ */
+export const exportTable = async (format, table) => {
+  let res;
+  try {
+    res = await fetch(`${API_URL}/reports/export-table`, {
+      method: "POST",
+      headers: { ...(await authHeaders()), "Content-Type": "application/json" },
+      body: JSON.stringify({ ...table, format }),
+    });
+  } catch {
+    throw new Error("Can't reach the server. If it was idle, wait 30 seconds and try again.");
+  }
+  if (!res.ok) throw await downloadError(res);
+  const slug = (table.title || "export").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  saveBlob(await res.blob(), filenameFrom(res, `StreamSync-${slug}.${format}`));
 };
 
 export const peso = (amount) =>

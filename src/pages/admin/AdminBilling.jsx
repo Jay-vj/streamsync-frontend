@@ -16,6 +16,8 @@ import {
   ChevronRight,
   Eye,
 } from "lucide-react";
+import ExportMenu from "../../components/ExportMenu";
+import { exportTable } from "../../lib/api";
 import { supabase } from "../../supabaseClient";
 
 const API = import.meta.env.VITE_API_URL;
@@ -50,7 +52,6 @@ const authFetch = async (path, options = {}) => {
 const peso = (n) =>
   `₱${Number(n || 0).toLocaleString("en-PH", { maximumFractionDigits: 2 })}`;
 
-const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 
 const AdminBilling = () => {
   const [activeTab, setActiveTab] = useState("client_payments");
@@ -320,33 +321,67 @@ const AdminBilling = () => {
     }
   };
 
-  const handleExportCSV = () => {
-    let rows = [];
+  // Export the current tab as a branded PDF, Excel or CSV file (built by the backend).
+  const handleExport = async (format) => {
+    let table;
     if (activeTab === "client_payments") {
-      rows = [
-        ["Invoice", "Client", "Event", "Date", "Total", "Paid", "Balance", "Status"],
-        ...invoices.map((i) => [i.id, i.client, i.event, i.date, i.total, i.paid, i.balance, i.status]),
-      ];
+      table = {
+        title: "Client Payments",
+        columns: [
+          { key: "id", label: "Invoice" },
+          { key: "client", label: "Client" },
+          { key: "event", label: "Event" },
+          { key: "date", label: "Date" },
+          { key: "total", label: "Total", type: "money" },
+          { key: "paid", label: "Paid", type: "money" },
+          { key: "balance", label: "Balance", type: "money" },
+          { key: "status", label: "Status" },
+        ],
+        rows: invoices.map((i) => ({
+          id: i.id, client: i.client, event: i.event, date: i.date, status: i.status,
+          total: Number(i.total || 0), paid: Number(i.paid || 0), balance: Number(i.balance || 0),
+        })),
+        summary: [
+          { label: "Invoices", value: invoices.length, type: "number" },
+          { label: "Total billed", value: invoices.reduce((a, i) => a + Number(i.total || 0), 0), type: "money" },
+          { label: "Collected", value: invoices.reduce((a, i) => a + Number(i.paid || 0), 0), type: "money" },
+          { label: "Outstanding", value: invoices.reduce((a, i) => a + Number(i.balance || 0), 0), type: "money" },
+        ],
+      };
     } else if (activeTab === "staff_payroll") {
-      rows = [
-        ["ID", "Name", "Role", "Period", "Events", "Amount", "Status"],
-        ...payroll.rows.map((p) => [p.id, p.name, p.role, payroll.summary?.period_label, p.events, p.amount, p.status]),
-      ];
+      const rows = payroll.rows || [];
+      table = {
+        title: "Staff Payroll",
+        subtitle: payroll.summary?.period_label || "",
+        columns: [
+          { key: "name", label: "Staff" },
+          { key: "role", label: "Role" },
+          { key: "events", label: "Events", type: "number" },
+          { key: "amount", label: "Amount", type: "money" },
+          { key: "status", label: "Status" },
+        ],
+        rows: rows.map((p) => ({
+          name: p.name, role: p.role, status: p.status,
+          events: Number(p.events || 0), amount: Number(p.amount || 0),
+        })),
+        summary: [
+          { label: "Staff in this period", value: rows.length, type: "number" },
+          { label: "Total payroll", value: rows.reduce((a, p) => a + Number(p.amount || 0), 0), type: "money" },
+        ],
+      };
     } else {
-      rows = [
-        ["Rule", "Condition", "Value", "Status"],
-        ...loyaltyRules.map((r) => [r.name, r.condition, r.value, r.status]),
-      ];
+      table = {
+        title: "Loyalty and Discount Rules",
+        columns: [
+          { key: "name", label: "Rule" },
+          { key: "condition", label: "Condition" },
+          { key: "value", label: "Value" },
+          { key: "status", label: "Status" },
+        ],
+        rows: loyaltyRules.map((r) => ({ name: r.name, condition: r.condition, value: String(r.value ?? ""), status: r.status })),
+      };
     }
-
-    const csvData = rows.map((r) => r.map(csvCell).join(",")).join("\n");
-    const blob = new Blob([csvData], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `STREAMSYNC_${activeTab}_export.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    await exportTable(format, table);
     triggerToast("Report exported successfully!");
   };
 
@@ -402,12 +437,7 @@ const AdminBilling = () => {
           <p className="text-sm text-neutral-400">Manage client invoices, staff payroll, and loyalty discounts</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleExportCSV}
-            className="flex items-center gap-2 border border-neutral-700 hover:bg-neutral-800 text-white px-4 py-2.5 rounded-lg text-xs font-bold tracking-wide transition-colors shrink-0"
-          >
-            <Download size={16} /> EXPORT REPORT
-          </button>
+          <ExportMenu onExport={handleExport} className="shrink-0" />
         </div>
       </div>
 
