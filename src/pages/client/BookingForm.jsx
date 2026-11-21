@@ -28,6 +28,7 @@ import {
   ChevronUp,
   MapPin,
   Menu,
+  Tag,
 } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { apiFetch, todayPH } from "../../lib/api";
@@ -1243,6 +1244,11 @@ const BookingForm = () => {
   const [referenceNumber, setReferenceNumber] = useState("");
   const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [policyAgreed, setPolicyAgreed] = useState(false);
+    // Promo code
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState(null);
+  const [promoChecking, setPromoChecking] = useState(false);
+  const [promoError, setPromoError] = useState("");
   const [receiptError, setReceiptError] = useState("");
   const [proofSubmitted, setProofSubmitted] = useState(false);
   const [receiptPreviewUrl, setReceiptPreviewUrl] = useState(null);
@@ -1624,8 +1630,19 @@ const BookingForm = () => {
 
     const logisticsFee = computeLogisticsFee(venueDistance);
     const subtotal = servicesCost + packagesCost + individualCost;
-    const discount = subtotal * 0.1; // 10% loyalty discount
-    const total = subtotal - discount + logisticsFee;
+        const discount = subtotal * 0.1; // 10% loyalty discount
+
+    // Promo code discount (applied on top of the loyalty discount)
+    let promoDiscount = 0;
+    if (appliedPromo) {
+      promoDiscount =
+        appliedPromo.discount_type === "percent"
+          ? (subtotal * appliedPromo.discount_value) / 100
+          : appliedPromo.discount_value;
+      promoDiscount = Math.min(promoDiscount, Math.max(0, subtotal - discount));
+    }
+
+    const total = subtotal - discount - promoDiscount + logisticsFee;
 
     return {
       servicesCost,
@@ -1633,6 +1650,7 @@ const BookingForm = () => {
       individualAddons,
       subtotal,
       discount,
+      promoDiscount,
       logisticsFee,
       total,
     };
@@ -1643,7 +1661,50 @@ const BookingForm = () => {
     availablePackages,
     allCatalogItems,
     venueDistance,
+    appliedPromo,
   ]);
+
+  const applyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    if (!startDate) {
+      setPromoError("Choose your event Start Date first. Some promos depend on it.");
+      return;
+    }
+    if (quotationSummary.subtotal <= 0) {
+      setPromoError("Select a package or service first.");
+      return;
+    }
+    setPromoChecking(true);
+    setPromoError("");
+    try {
+      const r = await apiFetch(
+        `/promos/validate?code=${encodeURIComponent(code)}&subtotal=${quotationSummary.subtotal}&event_date=${startDate}`,
+      );
+      setAppliedPromo(r.promo);
+      setPromoInput(r.promo.code);
+    } catch (err) {
+      setAppliedPromo(null);
+      setPromoError(err.message || "Invalid promo code.");
+    } finally {
+      setPromoChecking(false);
+    }
+  };
+
+  const removePromo = () => {
+    setAppliedPromo(null);
+    setPromoInput("");
+    setPromoError("");
+  };
+
+  // Some promos depend on the event date, so make the client re-apply if it changes.
+  useEffect(() => {
+    if (appliedPromo) {
+      setAppliedPromo(null);
+      setPromoError("Event date changed. Please re-apply your promo code.");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startDate]);
 
   // Realtime conflict detection
   useEffect(() => {
@@ -1814,6 +1875,8 @@ const BookingForm = () => {
         equipment: selectedEquipment,
         status: statusType,
         estimated_total: quotationSummary.total,
+        promo_code: appliedPromo ? appliedPromo.code : null,
+        quote_subtotal: quotationSummary.subtotal,
       };
 
       const {
@@ -2681,6 +2744,68 @@ const BookingForm = () => {
               </div>
             </div>
 
+            {/* Promo code */}
+            <div className="rounded-xl bg-[#090b10] border border-[#1b212f] p-4 space-y-2.5">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-1.5">
+                <Tag size={12} className="text-red-500" /> Promo Code
+              </label>
+
+              {appliedPromo ? (
+                <div className="flex items-center justify-between gap-3 rounded-lg bg-emerald-950/50 border border-emerald-600/50 px-3 py-2.5">
+                  <div className="text-xs text-emerald-400">
+                    <span className="font-black tracking-wider">{appliedPromo.code}</span>
+                    <span className="text-emerald-300/80">
+                      {" "}· {appliedPromo.title} (
+                      {appliedPromo.discount_type === "percent"
+                        ? `${appliedPromo.discount_value}% off`
+                        : `₱${Number(appliedPromo.discount_value).toLocaleString()} off`}
+                      )
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removePromo}
+                    className="text-[11px] font-bold text-red-500 hover:text-red-400 cursor-pointer shrink-0"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        applyPromo();
+                      }
+                    }}
+                    placeholder="e.g. EARLYBIRD15"
+                    className="flex-1 min-w-0 bg-[#0b0e14] border border-[#1e2638] rounded-xl px-4 py-2.5 text-sm text-white font-mono tracking-wider placeholder:text-neutral-600 placeholder:font-sans focus:outline-none focus:border-red-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={applyPromo}
+                    disabled={promoChecking || !promoInput.trim()}
+                    className="shrink-0 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {promoChecking ? "Checking..." : "Apply"}
+                  </button>
+                </div>
+              )}
+              {promoError && <p className="text-[11px] text-amber-500">{promoError}</p>}
+            </div>
+              {appliedPromo && (
+                <div className="flex justify-between text-emerald-400">
+                  <span>Promo ({appliedPromo.code})</span>
+                  <span className="font-mono font-bold">
+                    - ₱{quotationSummary.promoDiscount.toLocaleString()}
+                  </span>
+                </div>
+              )}
+              
             {/* Itemized List */}
             <div className="space-y-3 max-h-64 overflow-y-auto pr-2 scrollbar-thin">
               {/* Packages */}

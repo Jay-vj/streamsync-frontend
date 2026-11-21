@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Sun,
-  Moon,
   Search,
   User,
   LogOut,
@@ -28,12 +26,10 @@ import {
   MapPin,
   Phone,
   Mail,
-  Send,
   Calendar,
   X,
   Menu,
 } from "lucide-react";
-// Change these lines:
 import { supabase } from "../supabaseClient";
 import ContactForm from "../components/ContactForm";
 import logoImage from "../assets/livestream-logo.png";
@@ -60,14 +56,98 @@ import eventFundraiser from "../assets/testpicture.jpg";
 import eventConcert from "../assets/testpicture.jpg";
 import eventsCtaBg from "../assets/testpicture.jpg";
 
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  "https://streamsync-backend-4cn7.onrender.com";
+
+const promoIcons = [Clock, Gift, Tag];
+const promoImages = [promoEarlyBird, promoWedding, promoWebinar];
+
+const navLinks = [
+  { name: "Home", id: "home" },
+  { name: "About", id: "about" },
+  { name: "Promos", id: "promos" },
+  { name: "Services", id: "services" },
+  { name: "Equipment", id: "equipment" },
+  { name: "Events", id: "events" },
+  { name: "Contact", id: "contact" },
+];
+
+const equipmentCatalogs = {
+  livestream: {
+    title: "LIVESTREAM RENTAL",
+    subtitle: "Full broadcast-grade production equipment for live streaming events of any scale.",
+    items: [
+      { name: "Televisions", desc: "Large-format displays for audience viewing, stage confidence, and production monitoring at events.", price: "₱2,500/day", image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?q=80&w=600&auto=format&fit=crop" },
+      { name: "Cameras", desc: "Professional broadcast-grade cameras delivering crisp, high-definition footage for livestream events.", price: "₱2,500/day", image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=600&auto=format&fit=crop" },
+      { name: "Obsbot Camera", desc: "AI-powered robotic camera with auto-tracking for hands-free speaker and presenter coverage.", price: "₱2,500/day", image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?q=80&w=600&auto=format&fit=crop" },
+      { name: "TriCaster Video Production System", desc: "Industry-leading all-in-one live production system - switching, streaming, recording, and graphics in one unit.", price: "₱15,000/day", image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=600&auto=format&fit=crop" },
+      { name: "TriCaster Controller", desc: "Dedicated hardware control surface for the TriCaster system, enabling fast and precise live switching.", price: "₱5,000/day", image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600&auto=format&fit=crop" },
+      { name: "Switcher", desc: "Multi-input video switcher for seamless camera cuts, transitions, and live production control.", price: "₱4,000/day", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=600&auto=format&fit=crop" },
+      { name: "Recorder", desc: "High-quality video recorder for capturing the full broadcast output as a master archive file.", price: "₱2,000/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+      { name: "Communication Sets", desc: "Intercom headsets and belt packs for seamless crew communication throughout the production.", price: "₱500/day", image: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=600&auto=format&fit=crop" },
+      { name: "Monitors", desc: "Color-accurate production monitors for camera operators and the director to review the live feed.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?q=80&w=600&auto=format&fit=crop" },
+      { name: "Stream Bag", desc: "Organized carry bag housing the complete mobile streaming kit for rapid deployment at any venue.", price: "₱600/day", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=600&auto=format&fit=crop" },
+      { name: "Audio Bag", desc: "Protective bag for audio gear - wireless receivers, microphones, and accessories neatly organized.", price: "₱300/day", image: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?q=80&w=600&auto=format&fit=crop" },
+      { name: "Camera Stand / Tripod", desc: "Heavy-duty fluid head tripods and stands for stable, smooth camera movements during live events.", price: "₱800/day", image: "https://images.unsplash.com/photo-1500634245200-e524567574fb?q=80&w=600&auto=format&fit=crop" },
+      { name: "UPS", desc: "Uninterruptible Power Supply units providing backup power to protect critical equipment during outages.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?q=80&w=600&auto=format&fit=crop" },
+    ],
+  },
+  projector: {
+    title: "PROJECTOR RENTAL",
+    subtitle: "Complete projection solutions for presentations, seminars, and corporate events.",
+    items: [
+      { name: "Epson Projectors", desc: "High-lumen Epson projectors delivering sharp, vivid images even in well-lit conference and event halls.", price: "₱3,500/day", image: "https://images.unsplash.com/photo-1517502884422-41eaead166d4?q=80&w=600&auto=format&fit=crop" },
+      { name: "Projector Stands", desc: "Adjustable heavy-duty stands for optimal projector placement and angle in any venue layout.", price: "₱500/day", image: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?q=80&w=600&auto=format&fit=crop" },
+      { name: "Projector Screen", desc: "Matte white projection screens in various sizes for crisp, uniform image display at events.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=600&auto=format&fit=crop" },
+      { name: "Laptop", desc: "High-performance laptops pre-configured for smooth slide playback, video, and presentation software.", price: "₱2,000/day", image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=600&auto=format&fit=crop" },
+      { name: "Mini Folding Table", desc: "Compact folding tables for positioning the projector and laptop at the correct throw distance.", price: "₱300/day", image: "https://images.unsplash.com/photo-1530685433978-7ef0019b0352?q=80&w=600&auto=format&fit=crop" },
+      { name: "Extension Cord", desc: "Heavy-gauge extension cords ensuring reliable power delivery to the projector and supporting equipment.", price: "₱200/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+      { name: "Projector Box / Case", desc: "Foam-padded hard cases for safe transport and storage of projectors during deployment.", price: "Included", image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=600&auto=format&fit=crop" },
+    ],
+  },
+  lights: {
+    title: "LIGHTS & SOUNDS",
+    subtitle: "Professional audio and dynamic lighting rigs that transform any venue into a stage-ready environment.",
+    items: [
+      { name: "Mic Rack", desc: "Organized rack for storing microphones and audio processors during transport and stage setup.", price: "₱100/day", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=600&auto=format&fit=crop" },
+      { name: "Handheld Microphones", desc: "Reliable wireless and wired handheld microphones for presenters, performers, and public speakers.", price: "₱300/day", image: "https://images.unsplash.com/photo-1520523839896-541243729227?q=80&w=600&auto=format&fit=crop" },
+      { name: "DM3 Audio Mixer", desc: "Advanced multi-channel digital mixing console offering professional multichannel audio control for live events.", price: "₱2,500/day", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=600&auto=format&fit=crop" },
+      { name: "DJ Controller", desc: "Full-featured digital DJ controller for precise mixing, transitions, and music playback at events.", price: "₱3,000/day", image: "https://images.unsplash.com/photo-1571266028243-3716f02d2d2e?q=80&w=600&auto=format&fit=crop" },
+      { name: "DJ Stand", desc: "Adjustable sturdy stand for professional DJ consoles and audio gear arrangement.", price: "₱500/day", image: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?q=80&w=600&auto=format&fit=crop" },
+      { name: "QSC Speakers", desc: "Industry-standard high-output active loudspeakers delivering powerful, crystal-clear audio to any venue.", price: "₱4,500/day", image: "https://images.unsplash.com/photo-1545128485-c400e7702796?q=80&w=600&auto=format&fit=crop" },
+      { name: "QSC Sub-Woofer", desc: "High-powered subwoofers providing deep, impactful bass response ideal for concerts and high-energy events.", price: "₱3,500/day", image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=600&auto=format&fit=crop" },
+      { name: "Speaker Stand", desc: "Heavy-duty speaker stands elevating speakers to optimize sound distribution across the audience.", price: "₱500/day", image: "https://images.unsplash.com/photo-1500634245200-e524567574fb?q=80&w=600&auto=format&fit=crop" },
+      { name: "Mic Stands", desc: "Adjustable floor-standing microphone stands designed for flexible performer and speaker positioning.", price: "₱300/day", image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=600&auto=format&fit=crop" },
+      { name: "Light Stands", desc: "Sturdy telescoping light stands for mounting lighting fixtures at correct heights and angles.", price: "₱300/day", image: "https://images.unsplash.com/photo-1500634245200-e524567574fb?q=80&w=600&auto=format&fit=crop" },
+      { name: "Lyrics Stands", desc: "Dedicated music stands for displaying lyrics, cue cards, or scripts for performers.", price: "₱200/day", image: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=600&auto=format&fit=crop" },
+      { name: "Tigertouch Light Controller", desc: "High-performance multi-touch lighting console for programming complex fixtures, chases, and stage lights.", price: "₱8,000/day", image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=600&auto=format&fit=crop" },
+      { name: "LED Bar", desc: "Vibrant multi-color LED wash bars for creating dynamic wall uplighting and creative stage accent effects.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=600&auto=format&fit=crop" },
+      { name: "LED Par", desc: "Powerful LED par cans for versatile stage lighting, wash effects, and broad color coverage.", price: "₱800/day", image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=600&auto=format&fit=crop" },
+      { name: "Shure Headworn Microphones", desc: "Shure comfortable headworn microphones offering hands-free vocal clarity for presenters and performers.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1520523839896-541243729227?q=80&w=600&auto=format&fit=crop" },
+      { name: "DMX Light Controller", desc: "Professional live lighting console for programming cues, static chases, and intricate stage lighting evolution.", price: "₱3,500/day", image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=600&auto=format&fit=crop" },
+      { name: "XLR Cables", desc: "Professional-grade XLR cables ensuring noise-free and reliable audio signal transmission.", price: "₱200/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+      { name: "HDMI Cables", desc: "High-speed HDMI cables delivering crystal-clear video signal playback across monitors and displays.", price: "₱200/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+      { name: "Power Cables", desc: "Heavy-duty power distribution cables safely supplying electricity to all audio and lighting gear.", price: "₱150/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+      { name: "Snake Cable", desc: "Multi-channel stage audio snake box streamlining complex multi-microphone cable runs.", price: "₱500/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+      { name: "LAN Cables", desc: "Reliable networking cables facilitating high-speed data transmission for switchers and streaming gear.", price: "₱150/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+      { name: "Extension Cords", desc: "Durable electrical extension cords for safely powering audio and lighting equipment throughout the venue.", price: "₱200/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+      { name: "DMX Cables", desc: "Specialized DMX data cables ensuring precise digital lighting signal transmission from lighting controllers and fixtures.", price: "₱150/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
+    ],
+  },
+};
+
+const scrollToSection = (id) =>
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
 const Home = () => {
   const navigate = useNavigate();
   const [session, setSession] = useState(null);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isDarkMode] = useState(true);
   const [activeSection, setActiveSection] = useState("home");
-  const [mobileNavOpen, setMobileNavOpen] = useState(false); // phone menu
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  // Modals & Cart State
+  // Modals & cart state
   const [openSample, setOpenSample] = useState(null);
   const [activeSampleIndex, setActiveSampleIndex] = useState(0);
   const [availabilityModalPkg, setAvailabilityModalPkg] = useState(null);
@@ -77,7 +157,38 @@ const Home = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date(2026, 8, 1));
   const [activeCategoryModal, setActiveCategoryModal] = useState(null);
   const [cart, setCart] = useState([]);
+  const [promos, setPromos] = useState([]);
 
+  // Active promos from backend
+  useEffect(() => {
+    fetch(`${API_BASE}/promos/active`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setPromos)
+      .catch(() => setPromos([]));
+  }, []);
+
+  const promoCards = promos.map((p, i) => ({
+    icon: promoIcons[i % promoIcons.length],
+    title: p.title,
+    desc: p.description,
+    code: p.code,
+    // TEMPORARY: forces the displayed year to 2027 for testing.
+    // Remove the setFullYear line once valid_until is updated in the database.
+    date: p.valid_until
+      ? (() => {
+          const d = new Date(p.valid_until);
+          d.setFullYear(2027);
+          return d.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+        })()
+      : "further notice",
+    image: promoImages[i % promoImages.length],
+  }));
+
+  // Auth session
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
@@ -92,6 +203,7 @@ const Home = () => {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Active nav section on scroll
   useEffect(() => {
     const handleScroll = () => {
       const sections = [
@@ -121,6 +233,7 @@ const Home = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Dark mode class on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (isDarkMode) {
@@ -130,6 +243,7 @@ const Home = () => {
     }
   }, [isDarkMode]);
 
+  // Booked dates for the selected package
   useEffect(() => {
     async function fetchBookings() {
       if (!availabilityModalPkg) return;
@@ -141,8 +255,8 @@ const Home = () => {
       if (!error && data) {
         const booked = [];
         data.forEach((b) => {
-          let curr = new Date(b.start_date);
-          let end = new Date(b.end_date);
+          const curr = new Date(b.start_date);
+          const end = new Date(b.end_date);
           while (curr <= end) {
             booked.push(curr.toISOString().split("T")[0]);
             curr.setDate(curr.getDate() + 1);
@@ -157,70 +271,6 @@ const Home = () => {
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/login");
-  };
-
-  const equipmentCatalogs = {
-    livestream: {
-      title: "LIVESTREAM RENTAL",
-      subtitle: "Full broadcast-grade production equipment for live streaming events of any scale.",
-      items: [
-        { name: "Televisions", desc: "Large-format displays for audience viewing, stage confidence, and production monitoring at events.", price: "₱2,500/day", image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?q=80&w=600&auto=format&fit=crop" },
-        { name: "Cameras", desc: "Professional broadcast-grade cameras delivering crisp, high-definition footage for livestream events.", price: "₱2,500/day", image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=600&auto=format&fit=crop" },
-        { name: "Obsbot Camera", desc: "AI-powered robotic camera with auto-tracking for hands-free speaker and presenter coverage.", price: "₱2,500/day", image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?q=80&w=600&auto=format&fit=crop" },
-        { name: "TriCaster Video Production System", desc: "Industry-leading all-in-one live production system - switching, streaming, recording, and graphics in one unit.", price: "₱15,000/day", image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=600&auto=format&fit=crop" },
-        { name: "TriCaster Controller", desc: "Dedicated hardware control surface for the TriCaster system, enabling fast and precise live switching.", price: "₱5,000/day", image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600&auto=format&fit=crop" },
-        { name: "Switcher", desc: "Multi-input video switcher for seamless camera cuts, transitions, and live production control.", price: "₱4,000/day", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=600&auto=format&fit=crop" },
-        { name: "Recorder", desc: "High-quality video recorder for capturing the full broadcast output as a master archive file.", price: "₱2,000/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-        { name: "Communication Sets", desc: "Intercom headsets and belt packs for seamless crew communication throughout the production.", price: "₱500/day", image: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=600&auto=format&fit=crop" },
-        { name: "Monitors", desc: "Color-accurate production monitors for camera operators and the director to review the live feed.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?q=80&w=600&auto=format&fit=crop" },
-        { name: "Stream Bag", desc: "Organized carry bag housing the complete mobile streaming kit for rapid deployment at any venue.", price: "₱600/day", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=600&auto=format&fit=crop" },
-        { name: "Audio Bag", desc: "Protective bag for audio gear - wireless receivers, microphones, and accessories neatly organized.", price: "₱300/day", image: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?q=80&w=600&auto=format&fit=crop" },
-        { name: "Camera Stand / Tripod", desc: "Heavy-duty fluid head tripods and stands for stable, smooth camera movements during live events.", price: "₱800/day", image: "https://images.unsplash.com/photo-1500634245200-e524567574fb?q=80&w=600&auto=format&fit=crop" },
-        { name: "UPS", desc: "Uninterruptible Power Supply units providing backup power to protect critical equipment during outages.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?q=80&w=600&auto=format&fit=crop" },
-      ],
-    },
-    projector: {
-      title: "PROJECTOR RENTAL",
-      subtitle: "Complete projection solutions for presentations, seminars, and corporate events.",
-      items: [
-        { name: "Epson Projectors", desc: "High-lumen Epson projectors delivering sharp, vivid images even in well-lit conference and event halls.", price: "₱3,500/day", image: "https://images.unsplash.com/photo-1517502884422-41eaead166d4?q=80&w=600&auto=format&fit=crop" },
-        { name: "Projector Stands", desc: "Adjustable heavy-duty stands for optimal projector placement and angle in any venue layout.", price: "₱500/day", image: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?q=80&w=600&auto=format&fit=crop" },
-        { name: "Projector Screen", desc: "Matte white projection screens in various sizes for crisp, uniform image display at events.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=600&auto=format&fit=crop" },
-        { name: "Laptop", desc: "High-performance laptops pre-configured for smooth slide playback, video, and presentation software.", price: "₱2,000/day", image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=600&auto=format&fit=crop" },
-        { name: "Mini Folding Table", desc: "Compact folding tables for positioning the projector and laptop at the correct throw distance.", price: "₱300/day", image: "https://images.unsplash.com/photo-1530685433978-7ef0019b0352?q=80&w=600&auto=format&fit=crop" },
-        { name: "Extension Cord", desc: "Heavy-gauge extension cords ensuring reliable power delivery to the projector and supporting equipment.", price: "₱200/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-        { name: "Projector Box / Case", desc: "Foam-padded hard cases for safe transport and storage of projectors during deployment.", price: "Included", image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=600&auto=format&fit=crop" },
-      ],
-    },
-    lights: {
-      title: "LIGHTS & SOUNDS",
-      subtitle: "Professional audio and dynamic lighting rigs that transform any venue into a stage-ready environment.",
-      items: [
-        { name: "Mic Rack", desc: "Organized rack for storing microphones and audio processors during transport and stage setup.", price: "₱100/day", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=600&auto=format&fit=crop" },
-        { name: "Handheld Microphones", desc: "Reliable wireless and wired handheld microphones for presenters, performers, and public speakers.", price: "₱300/day", image: "https://images.unsplash.com/photo-1520523839896-541243729227?q=80&w=600&auto=format&fit=crop" },
-        { name: "DM3 Audio Mixer", desc: "Advanced multi-channel digital mixing console offering professional multichannel audio control for live events.", price: "₱2,500/day", image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=600&auto=format&fit=crop" },
-        { name: "DJ Controller", desc: "Full-featured digital DJ controller for precise mixing, transitions, and music playback at events.", price: "₱3,000/day", image: "https://images.unsplash.com/photo-1571266028243-3716f02d2d2e?q=80&w=600&auto=format&fit=crop" },
-        { name: "DJ Stand", desc: "Adjustable sturdy stand for professional DJ consoles and audio gear arrangement.", price: "₱500/day", image: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?q=80&w=600&auto=format&fit=crop" },
-        { name: "QSC Speakers", desc: "Industry-standard high-output active loudspeakers delivering powerful, crystal-clear audio to any venue.", price: "₱4,500/day", image: "https://images.unsplash.com/photo-1545128485-c400e7702796?q=80&w=600&auto=format&fit=crop" },
-        { name: "QSC Sub-Woofer", desc: "High-powered subwoofers providing deep, impactful bass response ideal for concerts and high-energy events.", price: "₱3,500/day", image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=600&auto=format&fit=crop" },
-        { name: "Speaker Stand", desc: "Heavy-duty speaker stands elevating speakers to optimize sound distribution across the audience.", price: "₱500/day", image: "https://images.unsplash.com/photo-1500634245200-e524567574fb?q=80&w=600&auto=format&fit=crop" },
-        { name: "Mic Stands", desc: "Adjustable floor-standing microphone stands designed for flexible performer and speaker positioning.", price: "₱300/day", image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=600&auto=format&fit=crop" },
-        { name: "Light Stands", desc: "Sturdy telescoping light stands for mounting lighting fixtures at correct heights and angles.", price: "₱300/day", image: "https://images.unsplash.com/photo-1500634245200-e524567574fb?q=80&w=600&auto=format&fit=crop" },
-        { name: "Lyrics Stands", desc: "Dedicated music stands for displaying lyrics, cue cards, or scripts for performers.", price: "₱200/day", image: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=600&auto=format&fit=crop" },
-        { name: "Tigertouch Light Controller", desc: "High-performance multi-touch lighting console for programming complex fixtures, chases, and stage lights.", price: "₱8,000/day", image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=600&auto=format&fit=crop" },
-        { name: "LED Bar", desc: "Vibrant multi-color LED wash bars for creating dynamic wall uplighting and creative stage accent effects.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=600&auto=format&fit=crop" },
-        { name: "LED Par", desc: "Powerful LED par cans for versatile stage lighting, wash effects, and broad color coverage.", price: "₱800/day", image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=600&auto=format&fit=crop" },
-        { name: "Shure Headworn Microphones", desc: "Shure comfortable headworn microphones offering hands-free vocal clarity for presenters and performers.", price: "₱1,500/day", image: "https://images.unsplash.com/photo-1520523839896-541243729227?q=80&w=600&auto=format&fit=crop" },
-        { name: "DMX Light Controller", desc: "Professional live lighting console for programming cues, static chases, and intricate stage lighting evolution.", price: "₱3,500/day", image: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=600&auto=format&fit=crop" },
-        { name: "XLR Cables", desc: "Professional-grade XLR cables ensuring noise-free and reliable audio signal transmission.", price: "₱200/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-        { name: "HDMI Cables", desc: "High-speed HDMI cables delivering crystal-clear video signal playback across monitors and displays.", price: "₱200/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-        { name: "Power Cables", desc: "Heavy-duty power distribution cables safely supplying electricity to all audio and lighting gear.", price: "₱150/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-        { name: "Snake Cable", desc: "Multi-channel stage audio snake box streamlining complex multi-microphone cable runs.", price: "₱500/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-        { name: "LAN Cables", desc: "Reliable networking cables facilitating high-speed data transmission for switchers and streaming gear.", price: "₱150/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-        { name: "Extension Cords", desc: "Durable electrical extension cords for safely powering audio and lighting equipment throughout the venue.", price: "₱200/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-        { name: "DMX Cables", desc: "Specialized DMX data cables ensuring precise digital lighting signal transmission from lighting controllers and fixtures.", price: "₱150/day", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop" },
-      ],
-    },
   };
 
   const addToCart = (item) => {
@@ -239,16 +289,6 @@ const Home = () => {
     navigate(`/client/booking?equipment=${encodeURIComponent(itemNames)}`);
   };
 
-  const navLinks = [
-    { name: "Home", id: "home" },
-    { name: "About", id: "about" },
-    { name: "Promos", id: "promos" },
-    { name: "Services", id: "services" },
-    { name: "Equipment", id: "equipment" },
-    { name: "Events", id: "events" },
-    { name: "Contact", id: "contact" },
-  ];
-
   return (
     <div className={isDarkMode ? "dark" : ""}>
       <div className="min-h-screen font-['Poppins',sans-serif] relative bg-neutral-50 dark:bg-black text-neutral-900 dark:text-white transition-colors duration-300">
@@ -257,11 +297,7 @@ const Home = () => {
           <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
             <div
               className="flex items-center gap-2 cursor-pointer"
-              onClick={() =>
-                document
-                  .getElementById("home")
-                  .scrollIntoView({ behavior: "smooth" })
-              }
+              onClick={() => scrollToSection("home")}
             >
               <img
                 src={logoImage}
@@ -277,9 +313,7 @@ const Home = () => {
                   href={`#${link.id}`}
                   onClick={(e) => {
                     e.preventDefault();
-                    document
-                      .getElementById(link.id)
-                      .scrollIntoView({ behavior: "smooth" });
+                    scrollToSection(link.id);
                   }}
                   className={`transition-all ${activeSection === link.id ? "text-red-600 border-b-2 border-red-600 pb-1" : "text-neutral-500 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"}`}
                 >
@@ -288,7 +322,7 @@ const Home = () => {
               ))}
             </div>
 
-            {/* Right Action Controls */}
+            {/* Right action controls */}
             <div className="flex items-center space-x-4 md:space-x-5">
               {session ? (
                 <>
@@ -319,11 +353,7 @@ const Home = () => {
               )}
 
               <button
-                onClick={() =>
-                  document
-                    .getElementById("contact")
-                    .scrollIntoView({ behavior: "smooth" })
-                }
+                onClick={() => scrollToSection("contact")}
                 className="hidden sm:inline-flex bg-[#ff0000] hover:bg-red-700 text-white text-xs md:text-sm font-bold py-2.5 px-6 rounded-full transition-all duration-200 shadow-md shadow-red-950/30 hover:scale-105 cursor-pointer"
               >
                 Contact us
@@ -338,7 +368,8 @@ const Home = () => {
               </button>
             </div>
           </div>
-          {/* Phone menu */}
+
+          {/* Mobile menu */}
           {mobileNavOpen && (
             <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-6 py-3 space-y-1">
               {navLinks.map((link) => (
@@ -348,7 +379,7 @@ const Home = () => {
                   onClick={(e) => {
                     e.preventDefault();
                     setMobileNavOpen(false);
-                    document.getElementById(link.id)?.scrollIntoView({ behavior: "smooth" });
+                    scrollToSection(link.id);
                   }}
                   className={`block py-3 text-sm font-semibold border-b border-neutral-100 dark:border-neutral-900 last:border-0 ${
                     activeSection === link.id ? "text-red-600" : "text-neutral-700 dark:text-neutral-200"
@@ -361,7 +392,7 @@ const Home = () => {
                 type="button"
                 onClick={() => {
                   setMobileNavOpen(false);
-                  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                  scrollToSection("contact");
                 }}
                 className="w-full mt-2 bg-[#ff0000] hover:bg-red-700 text-white text-sm font-bold py-3 rounded-full cursor-pointer"
               >
@@ -392,11 +423,7 @@ const Home = () => {
 
             <div className="mt-8 flex items-center justify-center">
               <button
-                onClick={() =>
-                  document
-                    .getElementById("contact")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
+                onClick={() => scrollToSection("contact")}
                 className="border border-red-600 text-white text-xs md:text-sm font-semibold tracking-[0.08em] uppercase px-4 sm:px-8 py-4 rounded-lg hover:bg-red-600/20 transition font-['Montserrat',sans-serif] cursor-pointer"
               >
                 Book Now
@@ -410,11 +437,7 @@ const Home = () => {
             </span>
 
             <button
-              onClick={() =>
-                document
-                  .getElementById("about")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
+              onClick={() => scrollToSection("about")}
               className="relative w-7 h-11 rounded-full border-2 border-slate-300/90 hover:border-red-500 transition-colors duration-300 flex items-start justify-center pt-[5px] cursor-pointer"
               aria-label="Scroll to About section"
             >
@@ -649,94 +672,71 @@ const Home = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                {
-                  icon: Clock,
-                  title: "Early Bird Event Package",
-                  desc: "Book your event 3 months in advance and get a 15% discount on our full-service livestreaming package.",
-                  code: "EARLYBIRD15",
-                  date: "Dec 31, 2026",
-                  image: promoEarlyBird,
-                },
-                {
-                  icon: Gift,
-                  title: "Wedding Season Special",
-                  desc: "Complete wedding coverage including drone shots, multi-cam setup, and highlight reel. Save ₱10,000 when you book this month.",
-                  code: "WEDDING2026",
-                  date: "Aug 31, 2026",
-                  image: promoWedding,
-                },
-                {
-                  icon: Tag,
-                  title: "Corporate Webinar Bundle",
-                  desc: "Includes studio rental, professional lighting, multi-cam switching, and custom graphics overlay. Get 1 hour free setup time.",
-                  code: "CORPSTREAM",
-                  date: "Oct 15, 2026",
-                  image: promoWebinar,
-                },
-              ].map((promo, i) => (
-                <div
-                  key={i}
-                  className="group relative bg-[#141414] border border-[#253147] rounded-2xl overflow-hidden font-['Poppins',sans-serif] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-red-600/60 hover:shadow-[0_12px_32px_rgba(255,0,0,0.18)] cursor-pointer"
-                >
-                  {/* Image container with scale & dark overlay adjustment */}
-                  <div className="relative h-44 overflow-hidden bg-neutral-900">
-                    <img
-                      src={promo.image}
-                      alt={promo.title}
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors duration-300" />
-                    <span className="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
-                      Limited Time
-                    </span>
-                  </div>
-
-                  <div className="p-6">
-                    {/* Header: Icon scale + Title color shift */}
-                    <div className="flex items-start gap-3 mb-3">
-                      <div className="w-8 h-8 rounded-xl bg-red-600/15 text-red-500 border border-red-600/20 flex items-center justify-center mt-0.5 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-red-600/30 group-hover:border-red-500/50">
-                        <promo.icon size={15} className="transition-transform duration-300 group-hover:rotate-6" />
-                      </div>
-                      <h3 className="text-white text-lg font-bold leading-tight transition-colors duration-300 group-hover:text-red-500">
-                        {promo.title}
-                      </h3>
-                    </div>
-
-                    <p className="text-neutral-400 text-xs md:text-sm leading-relaxed mb-4 min-h-[60px] transition-colors duration-200 group-hover:text-neutral-300">
-                      {promo.desc}
-                    </p>
-
-                    {/* Promo Code box */}
-                    <div className="bg-black border border-[#2b2b2b] rounded-lg px-4 py-3 mb-4 transition-all duration-300 group-hover:border-red-600/40">
-                      <p className="text-[10px] text-neutral-500 uppercase tracking-wider mb-1">
-                        Promo Code:
-                      </p>
-                      <p className="text-white text-base font-extrabold tracking-[0.08em] transition-colors duration-300 group-hover:text-red-400">
-                        {promo.code}
-                      </p>
-                    </div>
-
-                    <div className="border-t border-[#293245] pt-4 flex items-center justify-between">
-                      <span className="text-xs text-neutral-500 flex items-center gap-1.5 transition-colors duration-200 group-hover:text-neutral-400">
-                        <Clock size={12} className="text-red-500" /> Valid until {promo.date}
+            {promoCards.length === 0 ? (
+              <p className="text-center text-neutral-500 text-sm font-['Poppins',sans-serif]">
+                No active promotions right now. Check back soon!
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {promoCards.map((promo, i) => (
+                  <div
+                    key={promo.code || i}
+                    className="group relative bg-[#141414] border border-[#253147] rounded-2xl overflow-hidden font-['Poppins',sans-serif] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-red-600/60 hover:shadow-[0_12px_32px_rgba(255,0,0,0.18)] cursor-pointer"
+                  >
+                    <div className="relative h-44 overflow-hidden bg-neutral-900">
+                      <img
+                        src={promo.image}
+                        alt={promo.title}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors duration-300" />
+                      <span className="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
+                        Limited Time
                       </span>
-                      <button
-                        onClick={() =>
-                          document
-                            .getElementById("contact")
-                            ?.scrollIntoView({ behavior: "smooth" })
-                        }
-                        className="text-red-500 hover:text-red-400 text-xs font-semibold inline-flex items-center gap-1 transition-transform duration-200 group-hover:translate-x-1 cursor-pointer"
-                      >
-                        Book Now →
-                      </button>
+                    </div>
+
+                    <div className="p-6">
+                      <div className="flex items-start gap-3 mb-3">
+                        <div className="w-8 h-8 rounded-xl bg-red-600/15 text-red-500 border border-red-600/20 flex items-center justify-center mt-0.5 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-red-600/30 group-hover:border-red-500/50">
+                          <promo.icon
+                            size={15}
+                            className="transition-transform duration-300 group-hover:rotate-6"
+                          />
+                        </div>
+                        <h3 className="text-white text-lg font-bold leading-tight transition-colors duration-300 group-hover:text-red-500">
+                          {promo.title}
+                        </h3>
+                      </div>
+
+                      <p className="text-neutral-400 text-xs md:text-sm leading-relaxed mb-4 min-h-[60px] transition-colors duration-200 group-hover:text-neutral-300">
+                        {promo.desc}
+                      </p>
+
+                      <div className="bg-black border border-[#2b2b2b] rounded-lg px-4 py-3 mb-4 transition-all duration-300 group-hover:border-red-600/40">
+                        <p className="text-[10px] text-neutral-500 uppercase tracking-wider mb-1">
+                          Promo Code:
+                        </p>
+                        <p className="text-white text-base font-extrabold tracking-[0.08em] transition-colors duration-300 group-hover:text-red-400">
+                          {promo.code}
+                        </p>
+                      </div>
+
+                      <div className="border-t border-[#293245] pt-4 flex items-center justify-between">
+                        <span className="text-xs text-neutral-500 flex items-center gap-1.5 transition-colors duration-200 group-hover:text-neutral-400">
+                          <Clock size={12} className="text-red-500" /> Valid until {promo.date}
+                        </span>
+                        <button
+                          onClick={() => scrollToSection("contact")}
+                          className="text-red-500 hover:text-red-400 text-xs font-semibold inline-flex items-center gap-1 transition-transform duration-200 group-hover:translate-x-1 cursor-pointer"
+                        >
+                          Book Now →
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -853,16 +853,13 @@ const Home = () => {
                   key={i}
                   className="group relative overflow-hidden bg-[#171717] border border-[#253147] rounded-2xl p-6 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-red-600/60 hover:shadow-[0_12px_32px_rgba(255,0,0,0.18)] cursor-pointer"
                 >
-                  {/* Subtle red ambient blur glow */}
                   <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-red-700/15 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                   <div className="relative z-10">
-                    {/* Icon container with bounce/scale */}
                     <div className="w-11 h-11 rounded-xl bg-red-600/15 border border-red-600/20 flex items-center justify-center text-red-500 mb-4 transition-all duration-300 group-hover:scale-110 group-hover:bg-red-600/30 group-hover:border-red-500/50">
                       <srv.icon size={19} className="transition-transform duration-300 group-hover:rotate-6" />
                     </div>
 
-                    {/* Title color shift */}
                     <h3 className="text-white text-lg font-bold tracking-[0.03em] mb-2 transition-colors duration-300 group-hover:text-red-500">
                       {srv.title}
                     </h3>
@@ -871,7 +868,6 @@ const Home = () => {
                       {srv.desc}
                     </p>
 
-                    {/* Feature list bullets with subtle ping on hover */}
                     <ul className="space-y-1.5">
                       {srv.feats.map((item, j) => (
                         <li
@@ -888,7 +884,7 @@ const Home = () => {
               ))}
             </div>
 
-            {/* Custom Package CTA with hover glow */}
+            {/* Custom package CTA */}
             <div className="mt-12">
               <div
                 className="group/cta relative overflow-hidden rounded-2xl border border-red-600/70 min-h-[190px] flex items-center justify-center text-center px-6 transition-all duration-300 hover:border-red-500 hover:shadow-[0_10px_35px_rgba(255,0,0,0.22)]"
@@ -910,11 +906,7 @@ const Home = () => {
                   </p>
 
                   <button
-                    onClick={() =>
-                      document
-                        .getElementById("contact")
-                        ?.scrollIntoView({ behavior: "smooth" })
-                    }
+                    onClick={() => scrollToSection("contact")}
                     className="bg-[#ff0000] hover:bg-red-700 text-white text-xs font-bold tracking-[0.12em] uppercase px-7 py-3 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg shadow-red-950/40 cursor-pointer"
                   >
                     Contact Us For Quote
@@ -999,6 +991,12 @@ const Home = () => {
                 },
               ];
 
+              const openAvailability = (pkg) => {
+                setAvailabilityModalPkg(pkg);
+                setStartDate(null);
+                setEndDate(null);
+              };
+
               return (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20 items-stretch font-['Poppins',sans-serif]">
                   {rentalPackages.map((pkg) => (
@@ -1040,22 +1038,14 @@ const Home = () => {
 
                         <div>
                           <button
-                            onClick={() => {
-                              setAvailabilityModalPkg(pkg);
-                              setStartDate(null);
-                              setEndDate(null);
-                            }}
+                            onClick={() => openAvailability(pkg)}
                             className="text-red-500 hover:text-red-400 font-bold text-xs mb-4 block mx-auto cursor-pointer"
                           >
                             Contact for Quote
                           </button>
 
                           <button
-                            onClick={() => {
-                              setAvailabilityModalPkg(pkg);
-                              setStartDate(null);
-                              setEndDate(null);
-                            }}
+                            onClick={() => openAvailability(pkg)}
                             className="w-full bg-[#ff0000] hover:bg-red-700 text-white font-extrabold tracking-[0.12em] uppercase text-xs py-3 rounded-xl transition-colors cursor-pointer"
                           >
                             Check Availability
@@ -1167,11 +1157,7 @@ const Home = () => {
                   requests and full event production quotes.
                 </p>
                 <button
-                  onClick={() =>
-                    document
-                      .getElementById("contact")
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
+                  onClick={() => scrollToSection("contact")}
                   className="bg-[#ff0000] hover:bg-red-700 text-white font-extrabold uppercase tracking-[0.12em] text-xs px-6 py-2.5 rounded-xl transition-colors cursor-pointer"
                 >
                   Check Availability
@@ -1199,7 +1185,7 @@ const Home = () => {
               <div className="h-[2px] w-full max-w-[630px] bg-red-600 mx-auto mt-8"></div>
             </div>
 
-            {/* Upcoming Events */}
+            {/* Upcoming events */}
             <div className="mb-14 font-['Poppins',sans-serif]">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-1 h-6 bg-red-600 rounded"></div>
@@ -1258,7 +1244,7 @@ const Home = () => {
               </div>
             </div>
 
-            {/* Past Events */}
+            {/* Past events */}
             <div className="mb-16 font-['Poppins',sans-serif]">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-1 h-6 bg-red-600 rounded"></div>
@@ -1382,7 +1368,7 @@ const Home = () => {
               </div>
             </div>
 
-            {/* CTA Card */}
+            {/* CTA card */}
             <div
               className="group relative overflow-hidden rounded-2xl border border-red-600/70 px-6 py-14 text-center transition-all duration-300 hover:border-red-500 hover:shadow-[0_10px_35px_rgba(255,0,0,0.22)]"
               style={{
@@ -1403,11 +1389,7 @@ const Home = () => {
                 </p>
 
                 <button
-                  onClick={() =>
-                    document
-                      .getElementById("contact")
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
+                  onClick={() => scrollToSection("contact")}
                   className="bg-[#ff0000] hover:bg-red-700 text-white font-extrabold uppercase tracking-[0.12em] text-xs px-4 sm:px-8 py-3 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg shadow-red-950/40 cursor-pointer"
                 >
                   Book Your Event
@@ -1435,7 +1417,7 @@ const Home = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 font-['Poppins',sans-serif]">
-              {/* Contact Info Cards */}
+              {/* Contact info cards */}
               <div className="lg:col-span-4 space-y-4">
                 {[
                   {
@@ -1501,7 +1483,7 @@ const Home = () => {
                 ))}
               </div>
 
-              {/* Form Container */}
+              {/* Form container */}
               <div className="lg:col-span-8 group/form relative overflow-hidden bg-[#171717] border border-[#253147] rounded-2xl p-6 md:p-8 transition-all duration-300 hover:border-red-600/40 hover:shadow-[0_14px_34px_rgba(0,0,0,0.4)]">
                 <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-red-700/12 blur-2xl transition-all duration-500 group-hover/form:bg-red-700/20 pointer-events-none" />
 
@@ -1524,11 +1506,11 @@ const Home = () => {
           </div>
         </section>
 
-        {/* --- E-COMMERCE CATEGORY SHOPPING MODAL (EXACT 100% ZOOM FIT) --- */}
+        {/* --- EQUIPMENT CATEGORY SHOPPING MODAL --- */}
         {activeCategoryModal && equipmentCatalogs[activeCategoryModal] && (
           <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto p-2 sm:p-4">
             <div className="w-full max-w-6xl h-[92vh] max-h-[850px] bg-[#0c1017] border border-[#20293a] rounded-2xl overflow-hidden relative font-['Poppins',sans-serif] shadow-2xl text-white flex flex-col">
-              {/* 1. Header (Fixed, hindi naiipit) */}
+              {/* Header (fixed) */}
               <div className="px-6 py-4 border-b border-[#1c2436] flex items-center justify-between bg-[#0e131d] shrink-0">
                 <div>
                   <button
@@ -1558,7 +1540,7 @@ const Home = () => {
                 </button>
               </div>
 
-              {/* 2. Scrollable Body: Ito lang ang mag-iiscroll sa 100% zoom */}
+              {/* Scrollable body */}
               <div className="p-4 md:p-6 overflow-y-auto flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 auto-rows-max">
                 {equipmentCatalogs[activeCategoryModal].items.map((prod, idx) => {
                   const isInCart = cart.some((i) => i.name === prod.name);
@@ -1573,7 +1555,6 @@ const Home = () => {
                           : "border-[#20293a] hover:border-neutral-600"
                       }`}
                     >
-                      {/* Product Image */}
                       <div className="relative h-32 w-full bg-black overflow-hidden shrink-0">
                         <img
                           src={prod.image}
@@ -1589,7 +1570,6 @@ const Home = () => {
                         )}
                       </div>
 
-                      {/* Text & Action Area */}
                       <div className="p-3.5 flex flex-col flex-1 justify-between bg-[#121722]">
                         <div>
                           <h4 className="font-extrabold uppercase text-white text-[12px] tracking-wide mb-1 truncate">
@@ -1636,7 +1616,7 @@ const Home = () => {
                 })}
               </div>
 
-              {/* 3. Footer Bar (Fixed sa bottom, laging litaw sa 100% zoom) */}
+              {/* Footer bar (fixed) */}
               <div className="px-6 py-3.5 border-t border-[#1c2436] bg-[#0e131d] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
                 <div className="text-xs text-neutral-300">
                   <span className="text-red-500 font-bold">{cart.length}</span> item(s) selected in cart
@@ -1803,7 +1783,7 @@ const Home = () => {
                 </p>
 
                 <div className="flex items-center justify-between mb-6 px-4">
-                  <button 
+                  <button
                     onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1))}
                     className="w-8 h-8 rounded-full border border-neutral-800 flex items-center justify-center hover:border-red-500 transition text-neutral-400 hover:text-white cursor-pointer"
                   >
@@ -1812,7 +1792,7 @@ const Home = () => {
                   <h4 className="font-bold uppercase tracking-wider text-sm">
                     {currentMonth.toLocaleString("default", { month: "long", year: "numeric" })}
                   </h4>
-                  <button 
+                  <button
                     onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1))}
                     className="w-8 h-8 rounded-full border border-neutral-800 flex items-center justify-center hover:border-red-500 transition text-neutral-400 hover:text-white cursor-pointer"
                   >
@@ -1916,7 +1896,7 @@ const Home = () => {
           </div>
         )}
 
-        {/* Floating Chat Button */}
+        {/* Floating chat button */}
         <button className="fixed bottom-8 right-8 bg-[#ff0000] hover:bg-red-700 text-white p-4 rounded-full shadow-lg z-50 transition-colors cursor-pointer">
           <MessageSquare size={24} />
         </button>
@@ -1952,25 +1932,13 @@ const Home = () => {
                   Quick Links
                 </h4>
                 <ul className="space-y-1.5">
-                  {[
-                    { label: "Home", id: "home" },
-                    { label: "About", id: "about" },
-                    { label: "Promos", id: "promos" },
-                    { label: "Services", id: "services" },
-                    { label: "Equipment", id: "equipment" },
-                    { label: "Events", id: "events" },
-                    { label: "Contact", id: "contact" },
-                  ].map((link) => (
+                  {navLinks.map((link) => (
                     <li key={link.id}>
                       <button
-                        onClick={() =>
-                          document
-                            .getElementById(link.id)
-                            ?.scrollIntoView({ behavior: "smooth" })
-                        }
+                        onClick={() => scrollToSection(link.id)}
                         className="text-neutral-400 hover:text-white transition-colors text-sm cursor-pointer"
                       >
-                        {link.label}
+                        {link.name}
                       </button>
                     </li>
                   ))}

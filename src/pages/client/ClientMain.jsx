@@ -974,7 +974,7 @@ const ClientMain = () => {
                   title: "Early Bird Event Package",
                   desc: "Book your event 3 months in advance and get a 15% discount on our full-service livestreaming package.",
                   code: "EARLYBIRD15",
-                  date: "Dec 31, 2026",
+                  date: "Dec 31, 2027",
                   image: promoEarlyBird,
                 },
                 {
@@ -982,7 +982,7 @@ const ClientMain = () => {
                   title: "Wedding Season Special",
                   desc: "Complete wedding coverage including drone shots, multi-cam setup, and highlight reel. Save ₱10,000 when you book this month.",
                   code: "WEDDING2026",
-                  date: "Aug 31, 2026",
+                  date: "Aug 31, 2027",
                   image: promoWedding,
                 },
                 {
@@ -990,7 +990,7 @@ const ClientMain = () => {
                   title: "Corporate Webinar Bundle",
                   desc: "Includes studio rental, professional lighting, multi-cam switching, and custom graphics overlay. Get 1 hour free setup time.",
                   code: "CORPSTREAM",
-                  date: "Oct 15, 2026",
+                  date: "Oct 15, 2027",
                   image: promoWebinar,
                 },
               ].map((promo, i) => (
