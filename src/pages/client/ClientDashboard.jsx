@@ -22,6 +22,7 @@ import {
   Download,
   AlertTriangle,
   Menu,
+  HelpCircle,
 } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { apiFetch, apiDownload, peso } from "../../lib/api";
@@ -53,6 +54,10 @@ const ClientDashboard = () => {
   const [modalEquipments, setModalEquipments] = useState([]);
   const [updatingEquipment, setUpdatingEquipment] = useState(false);
   const [bookingsLoading, setBookingsLoading] = useState(true);
+  const [showGuide, setShowGuide] = useState(
+    () => localStorage.getItem("streamsync_client_guide_dismissed") !== "1"
+  );
+  const [showFullGuide, setShowFullGuide] = useState(false);
   const bookingsRequestIdRef = React.useRef(0);
 
   // Available equipment list inside the edit modal
@@ -444,18 +449,78 @@ const ClientDashboard = () => {
         </aside>
 
         {/* --- RIGHT CONTENT VIEW --- */}
-        <main className="flex-1 min-w-0">
+        <main className="flex-1 min-w-0 pb-36">
           {/* ==================== 1. TAB: OVERVIEW ==================== */}
           {activeTab === "overview" && (
             <div className="space-y-6">
-              <div>
-                <h1 className="text-3xl font-black uppercase tracking-wide text-white">
-                  Welcome Back, {userData.firstName || "Client"}
-                </h1>
-                <p className="text-neutral-400 text-xs mt-1">
-                  Here's an overview of your events and account activity.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h1 className="text-3xl font-black uppercase tracking-wide text-white">
+                    Welcome Back, {userData.firstName || "Client"}
+                  </h1>
+                  <p className="text-neutral-400 text-xs mt-1">
+                    Here's an overview of your events and account activity.
+                  </p>
+                </div>
+                {!showGuide && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.removeItem("streamsync_client_guide_dismissed");
+                      setShowGuide(true);
+                    }}
+                    className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-300 hover:text-white border border-[#1b212f] bg-[#0f121a] rounded-xl px-3 py-2 transition cursor-pointer"
+                  >
+                    <HelpCircle size={14} className="text-red-500" /> Quick Start Guide
+                  </button>
+                )}
               </div>
+
+              {showGuide && (
+                <div className="bg-[#0f121a] border border-[#1b212f] rounded-2xl p-5 relative">
+                  <button
+                    type="button"
+                    aria-label="Dismiss guide"
+                    onClick={() => {
+                      localStorage.setItem("streamsync_client_guide_dismissed", "1");
+                      setShowGuide(false);
+                    }}
+                    className="absolute top-4 right-4 text-neutral-500 hover:text-white cursor-pointer"
+                  >
+                    <X size={16} />
+                  </button>
+                  <div className="flex items-center justify-between gap-2 pr-8 mb-3">
+                    <p className="text-[11px] font-extrabold uppercase tracking-widest text-red-500">
+                      New to StreamSync? How Booking Works
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setShowFullGuide(true)}
+                      className="text-[11px] font-bold text-red-400 hover:text-red-300 underline cursor-pointer shrink-0"
+                    >
+                      See more →
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div className="p-3 rounded-xl bg-[#090b10] border border-[#1b212f]">
+                      <span className="font-bold text-red-500">1. Book Service</span>
+                      <p className="text-neutral-400 mt-1">Select a package, date, and venue under Book Service.</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#090b10] border border-[#1b212f]">
+                      <span className="font-bold text-red-500">2. Admin Approval</span>
+                      <p className="text-neutral-400 mt-1">Track approval status and download your contract in My Bookings.</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#090b10] border border-[#1b212f]">
+                      <span className="font-bold text-red-500">3. Pay via QR</span>
+                      <p className="text-neutral-400 mt-1">Upload your 50% downpayment proof within 48 hours under Billing & Payments.</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#090b10] border border-[#1b212f]">
+                      <span className="font-bold text-red-500">4. Event Ready</span>
+                      <p className="text-neutral-400 mt-1">Receive confirmation and ask the AI Chatbot anytime for help.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Upper Stat Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -1144,6 +1209,95 @@ const ClientDashboard = () => {
     </div>
   </div>
 )}
+
+      {/* ==================== CLIENT USER GUIDE MODAL (Appendix 5) ==================== */}
+      {showFullGuide && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowFullGuide(false)}
+        >
+          <div
+            className="bg-[#0f121a] border border-[#1b212f] rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#1b212f]">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-red-500">
+                  StreamSync Manual
+                </p>
+                <h2 className="text-lg font-black uppercase tracking-wide text-white">
+                  Client User Guide
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFullGuide(false)}
+                aria-label="Close guide"
+                className="text-neutral-400 hover:text-white p-1 rounded-lg cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-5 text-xs text-neutral-300 leading-relaxed">
+              <div className="bg-[#090b10] border border-[#1b212f] rounded-xl p-4 space-y-1.5">
+                <h3 className="text-white font-bold uppercase tracking-wider text-[11px]">
+                  Portal Navigation
+                </h3>
+                <p><strong className="text-white">Overview:</strong> Shows booking stats, recent bookings, and quick actions.</p>
+                <p><strong className="text-white">Book Service:</strong> Opens the interactive Booking Form for packages, equipment, and quotations.</p>
+                <p><strong className="text-white">My Bookings:</strong> Manage pending, pencil-booked, confirmed, completed, or cancelled events.</p>
+                <p><strong className="text-white">Billing &amp; Payments:</strong> Submit 50% downpayment or balance proofs and view invoices.</p>
+                <p><strong className="text-white">My Profile:</strong> Update your personal details, avatar (max 5 MB), and password.</p>
+              </div>
+
+              <div className="bg-[#090b10] border border-[#1b212f] rounded-xl p-4 space-y-1.5">
+                <h3 className="text-red-500 font-bold uppercase tracking-wider text-[11px]">
+                  1. Booking a Service Step-by-Step
+                </h3>
+                <p><strong className="text-white">AI Equipment Suggester (Optional):</strong> Click <em>AI Suggester</em> at the top of the form for tailored gear recommendations based on Event Type and Attendees.</p>
+                <p><strong className="text-white">Event Details:</strong> Enter Event Name, Type, Client Type, Dates/Times, Attendees, and Venue (use autocomplete or <em>Pin on map</em> to calculate road distance and delivery fee).</p>
+                <p><strong className="text-white">Services &amp; Equipment:</strong> Pick a Pre-Configured Package or click <em>+ Browse Full Catalog</em>. StreamSync checks stock conflicts automatically.</p>
+                <p><strong className="text-white">Review Quotation &amp; Submit:</strong> Check itemized pricing, transport fee, and any 10% Loyalty Discount. Agree to the Cancellation Policy and click <em>Submit Request</em> (or <em>Pencil Book</em> for a tentative hold).</p>
+              </div>
+
+              <div className="bg-[#090b10] border border-[#1b212f] rounded-xl p-4 space-y-1.5">
+                <h3 className="text-red-500 font-bold uppercase tracking-wider text-[11px]">
+                  2. Managing Bookings (My Bookings)
+                </h3>
+                <p><strong className="text-white">Statuses:</strong> <em>Pending</em> (awaiting admin review), <em>Pencil Book</em> (tentative hold — click <em>Finalize &amp; Submit</em> when ready), <em>Confirmed</em> (approved), <em>Completed</em>, and <em>Cancelled</em>.</p>
+                <p><strong className="text-white">Actions:</strong> Click <em>View Details</em>, <em>Edit Package</em> (on non-completed bookings), <em>Contract</em> (download PDF on Confirmed/Completed bookings), or <em>Cancel</em> (review refund eligibility before confirming).</p>
+              </div>
+
+              <div className="bg-[#090b10] border border-[#1b212f] rounded-xl p-4 space-y-1.5">
+                <h3 className="text-red-500 font-bold uppercase tracking-wider text-[11px]">
+                  3. Billing &amp; Payments
+                </h3>
+                <p>Once a booking is <strong className="text-white">Approved</strong>, you have <strong className="text-white">48 hours</strong> to submit your <strong className="text-white">50% Downpayment</strong> proof (otherwise the booking is automatically cancelled and counted toward the 3-cancellation limit).</p>
+                <p>Click <em>Pay Downpayment</em> (or <em>Pay Balance</em> on or before event day once downpayment is verified), choose <strong className="text-white">GCash, Maya, or BDO</strong>, enter the Reference Number and/or upload a receipt screenshot (JPG/PNG/WEBP, max 5 MB), and track status via <em>View Invoice</em>.</p>
+              </div>
+
+              <div className="bg-[#090b10] border border-[#1b212f] rounded-xl p-4 space-y-1.5">
+                <h3 className="text-red-500 font-bold uppercase tracking-wider text-[11px]">
+                  4. Loyalty Program &amp; 24/7 Assistant
+                </h3>
+                <p><strong className="text-white">Loyalty Discount:</strong> Complete <strong className="text-white">3 confirmed bookings</strong> (approved + verified downpayment) to unlock <strong className="text-white">10% off</strong> future bookings.</p>
+                <p><strong className="text-white">LSM Assistant:</strong> Click the red chat icon at the bottom-right anytime for instant answers about packages, pricing, and booking steps.</p>
+              </div>
+            </div>
+
+            <div className="px-6 py-3.5 border-t border-[#1b212f] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowFullGuide(false)}
+                className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

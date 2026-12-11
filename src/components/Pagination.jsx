@@ -22,6 +22,7 @@ const pageList = (page, pages) => {
  */
 const Pagination = ({ page, pageSize, total, onChange, label = "items" }) => {
   const pages = Math.max(1, Math.ceil((total || 0) / pageSize));
+  const safePage = Math.min(Math.max(1, page || 1), pages);
   if (!total || pages <= 1) {
     return total ? (
       <p className="text-[10px] text-neutral-500 font-mono">
@@ -29,8 +30,8 @@ const Pagination = ({ page, pageSize, total, onChange, label = "items" }) => {
       </p>
     ) : null;
   }
-  const from = (page - 1) * pageSize + 1;
-  const to = Math.min(total, page * pageSize);
+  const from = (safePage - 1) * pageSize + 1;
+  const to = Math.min(total, safePage * pageSize);
   const btn =
     "min-w-[34px] h-[34px] px-2 rounded-lg border text-[11px] font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed";
 
@@ -43,13 +44,13 @@ const Pagination = ({ page, pageSize, total, onChange, label = "items" }) => {
         <button
           type="button"
           aria-label="Previous page"
-          disabled={page <= 1}
-          onClick={() => onChange(page - 1)}
+          disabled={safePage <= 1}
+          onClick={() => onChange(safePage - 1)}
           className={`${btn} border-[#1b212f] bg-[#090b10] text-neutral-400 hover:text-white`}
         >
           <ChevronLeft size={14} className="mx-auto" />
         </button>
-        {pageList(page, pages).map((p, i) =>
+        {pageList(safePage, pages).map((p, i) =>
           p === "…" ? (
             <span key={`gap-${i}`} className="px-1 text-neutral-600 text-xs">
               …
@@ -58,9 +59,10 @@ const Pagination = ({ page, pageSize, total, onChange, label = "items" }) => {
             <button
               key={p}
               type="button"
-              onClick={() => onChange(p)}
+              aria-current={p === safePage ? "page" : undefined}
+              onClick={() => p !== safePage && onChange(p)}
               className={`${btn} ${
-                p === page
+                p === safePage
                   ? "bg-red-600 border-red-600 text-white"
                   : "border-[#1b212f] bg-[#090b10] text-neutral-400 hover:text-white"
               }`}
@@ -72,8 +74,8 @@ const Pagination = ({ page, pageSize, total, onChange, label = "items" }) => {
         <button
           type="button"
           aria-label="Next page"
-          disabled={page >= pages}
-          onClick={() => onChange(page + 1)}
+          disabled={safePage >= pages}
+          onClick={() => onChange(safePage + 1)}
           className={`${btn} border-[#1b212f] bg-[#090b10] text-neutral-400 hover:text-white`}
         >
           <ChevronRight size={14} className="mx-auto" />

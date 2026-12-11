@@ -80,8 +80,23 @@ const EquipmentChecklist = () => {
     })();
   }, [reloadKey]);
 
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
   useEffect(() => {
-    const timer = setTimeout(async () => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(inventorySearch.trim());
+      setInventoryPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [inventorySearch]);
+
+  useEffect(() => {
+    setInventoryPage(1);
+  }, [selectedCategory]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
       setInventoryLoading(true);
       setInventoryError(null);
       try {
@@ -89,25 +104,30 @@ const EquipmentChecklist = () => {
           limit: String(PAGE_SIZE),
           offset: String((inventoryPage - 1) * PAGE_SIZE),
         });
-        if (inventorySearch.trim()) params.set("search", inventorySearch.trim());
+        if (debouncedSearch) params.set("search", debouncedSearch);
         if (selectedCategory !== "All") params.set("category", selectedCategory);
         const data = await apiFetch(`/equipment?${params}`, { auth: false });
+        if (cancelled) return;
+        const maxPage = Math.max(1, Math.ceil((data.total || 0) / PAGE_SIZE));
+        if (inventoryPage > maxPage) {
+          setInventoryPage(maxPage);
+          return;
+        }
         setPageRows(data.items.map(toInventoryRow));
         setInventoryTotal(data.total);
       } catch (error) {
+        if (cancelled) return;
         console.error("Failed to load inventory:", error);
         setInventoryError(error.message);
         setPageRows([]);
       } finally {
-        setInventoryLoading(false);
+        if (!cancelled) setInventoryLoading(false);
       }
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [inventoryPage, inventorySearch, selectedCategory, reloadKey]);
-
-  useEffect(() => {
-    setInventoryPage(1);
-  }, [inventorySearch, selectedCategory]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [inventoryPage, debouncedSearch, selectedCategory, reloadKey]);
 
   // ================================================================
   // Condition Logs (live from Supabase: equipment_condition_logs)

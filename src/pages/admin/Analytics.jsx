@@ -3,8 +3,6 @@ import {
   DollarSign, Calendar, Box, Users, TrendingUp, Activity,
   BarChart2, Zap, Download, X, RefreshCw
 } from "lucide-react";
-import ExportMenu from "../../components/ExportMenu";
-import { exportTable } from "../../lib/api";
 import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, ComposedChart, Area,
   XAxis, YAxis, Tooltip, CartesianGrid
@@ -114,6 +112,7 @@ const Analytics = () => {
   const [equipment, setEquipment]             = useState(null);
   const [equipError, setEquipError]           = useState(null);
   const [equipView, setEquipView]             = useState("historical"); // "historical" (dataset) or "live" (stock)
+  const [selectedEquip, setSelectedEquip]     = useState(null);         // category opened in the equipment outlook
 
   useEffect(() => {
     const load = async (path, setData, setError) => {
@@ -130,7 +129,7 @@ const Analytics = () => {
         setError(err.message === "Failed to fetch" ? "Cannot reach the backend" : err.message);
       }
     };
-    load("/analytics/revenue-bookings?months=12", setRevenueBookings, setRevenueError);
+    load("/analytics/revenue-bookings", setRevenueBookings, setRevenueError);
     load("/analytics/equipment-utilization", setEquipment, setEquipError);
   }, []);
 
@@ -179,52 +178,34 @@ const Analytics = () => {
     }
   };
 
-  // Export the real analytics data (last 12 months + the ARIMA forecast) as PDF, Excel or CSV.
-  const handleExport = async (format) => {
-    const months = revenueBookings?.months || [];
-    const rows = [
-      ...months.map((m) => ({
-        month: formatMonth(m.period),
-        kind: "Actual",
-        bookings: m.bookings,
-        range: "",
-        estimated: m.estimated_revenue,
-        verified: m.actual_revenue,
-      })),
-      ...(series?.forecast || []).map((f) => ({
-        month: formatMonth(f.period),
-        kind: "Forecast",
-        bookings: f.predicted,
-        range: f.lower != null ? `${f.lower} – ${f.upper}` : "",
-        estimated: null,
-        verified: null,
-      })),
-    ];
-    if (!rows.length) throw new Error("The analytics data is still loading. Try again in a moment.");
-    const t = revenueBookings?.totals || {};
-    await exportTable(format, {
-      title: "Analytics Report",
-      subtitle: `Bookings and revenue, last ${months.length} months + ${series?.forecast?.length || 0}-month ARIMA forecast (${series?.label || "all events"})`,
-      columns: [
-        { key: "month", label: "Month" },
-        { key: "kind", label: "Type" },
-        { key: "bookings", label: "Bookings", type: "number" },
-        { key: "range", label: "80% forecast range" },
-        { key: "estimated", label: "Estimated revenue", type: "money" },
-        { key: "verified", label: "Verified revenue", type: "money" },
-      ],
-      rows,
-      summary: [
-        { label: "Bookings (12 months)", value: t.bookings ?? months.reduce((a, m) => a + (m.bookings || 0), 0), type: "number" },
-        { label: "Estimated revenue", value: t.estimated_revenue ?? 0, type: "money" },
-        { label: "Verified revenue", value: t.actual_revenue ?? 0, type: "money" },
-        { label: "Forecast, next months", value: arimaMeta.projected, type: "number" },
-        { label: "Model accuracy (MAPE)", value: headlineAcc?.mape != null ? `${Number(headlineAcc.mape).toFixed(1)}%` : "n/a" },
-      ],
-      notes:
-        "Actual months: quotation dataset + StreamSync bookings by event date. Estimated revenue uses the placeholder " +
-        "rate card; verified revenue is payments confirmed in StreamSync. Forecast: ARIMA model on monthly bookings.",
-    });
+  // Export Report: the backend builds a PDF from the live data (forecast, equipment, payments)
+  const [exporting, setExporting] = useState(false);
+  const handleExportReport = async () => {
+    setExporting(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not logged in");
+      const res = await fetch(`${API_URL}/analytics/report`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.detail || `HTTP ${res.status}`);
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `StreamSync_Analytics_Report_${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" })}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(`Could not export the report: ${err.message === "Failed to fetch" ? "cannot reach the backend" : err.message}`);
+    } finally {
+      setExporting(false);
+    }
   };
 
   // Pretty-print "2026-10" as "Oct '26"
@@ -240,7 +221,13 @@ const Analytics = () => {
       {/* Top Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold uppercase tracking-wide">ANALYTICS DASHBOARD</h1>
-        <ExportMenu onExport={handleExport} />
+        <button 
+          onClick={handleExportReport}
+          disabled={exporting}
+          className="flex items-center gap-2 border border-red-900/50 hover:bg-red-950/30 text-red-500 px-4 py-2 rounded-lg text-xs font-bold tracking-wide transition-colors disabled:opacity-60 disabled:cursor-wait"
+        >
+          <Download size={14} /> {exporting ? "GENERATING..." : "EXPORT REPORT"}
+        </button>
       </div>
 
       {/* KPI Cards */}
@@ -303,14 +290,14 @@ const Analytics = () => {
                   formatter={(value, name) => (name.includes("revenue") ? [`₱${Number(value).toLocaleString()}`, name] : [value, name])}
                 />
                 <Line yAxisId="revenue" type="monotone" dataKey="estimated_revenue" name="Estimated revenue" stroke="#ff0000" strokeWidth={2} strokeDasharray="4 3" dot={{ fill: "#ff0000", r: 3 }} />
-                <Line yAxisId="revenue" type="monotone" dataKey="actual_revenue" name="Actual revenue (paid)" stroke="#22c55e" strokeWidth={2} dot={{ fill: "#22c55e", r: 3 }} />
+                <Line yAxisId="revenue" type="monotone" dataKey="actual_revenue" name="Actual revenue" stroke="#22c55e" strokeWidth={2} dot={{ fill: "#22c55e", r: 3 }} />
                 <Line yAxisId="bookings" type="monotone" dataKey="bookings" name="Bookings" stroke="#3b82f6" strokeWidth={1.5} dot={{ fill: "#3b82f6", r: 2 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
           <div className="flex justify-center gap-4 mt-3 text-[9px] font-bold flex-wrap">
             <span className="flex items-center gap-1 text-red-500"><div className="w-2 h-0.5 border-t border-dashed border-red-500"></div> Estimated revenue</span>
-            <span className="flex items-center gap-1 text-green-500"><div className="w-2 h-0.5 bg-green-500"></div> Actual revenue (paid)</span>
+            <span className="flex items-center gap-1 text-green-500"><div className="w-2 h-0.5 bg-green-500"></div> Actual revenue</span>
             <span className="flex items-center gap-1 text-blue-500"><div className="w-2 h-0.5 bg-blue-500"></div> Bookings</span>
           </div>
 
@@ -322,14 +309,14 @@ const Analytics = () => {
               <div className="mt-4 pt-3 border-t border-neutral-800/50">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-[#161616] border border-neutral-800 rounded-lg p-3">
-                    <p className="text-[9px] font-bold uppercase text-neutral-500">Revenue (last 12 mo)</p>
+                    <p className="text-[9px] font-bold uppercase text-neutral-500">Actual Revenue (YTD)</p>
                     <p className="text-base font-black text-white">{peso(t.revenue)}</p>
                     <p className="text-[9px] text-neutral-500">
-                      {peso(t.estimated_revenue)} estimated · {peso(t.actual_revenue)} paid
+                      {peso(t.estimated_revenue)} est. · {peso(t.system_revenue ?? 0)} StreamSync
                     </p>
                   </div>
                   <div className="bg-[#161616] border border-neutral-800 rounded-lg p-3">
-                    <p className="text-[9px] font-bold uppercase text-neutral-500">Bookings (last 12 mo)</p>
+                    <p className="text-[9px] font-bold uppercase text-neutral-500">Bookings (YTD)</p>
                     <p className="text-base font-black text-white">{t.bookings}</p>
                     <p className="text-[9px] text-neutral-500">
                       {t.dataset_bookings} dataset · {t.system_bookings} StreamSync · ~{t.avg_bookings_per_month}/month
@@ -455,7 +442,7 @@ const Analytics = () => {
             <p className="text-yellow-500 text-right">
               {arimaLoading || !arimaMeta.peak ? "..." : `${formatMonth(arimaMeta.peak.period)} (~${arimaMeta.peak.predicted})`}
             </p>
-            {quarterly && (
+            {quarterly && (!series || series.group === "all") && (
               <>
                 <p className="text-neutral-500">NEXT QUARTER</p>
                 <p className="text-neutral-300 text-right">
@@ -463,12 +450,38 @@ const Analytics = () => {
                 </p>
               </>
             )}
-            <p className="text-neutral-500">ACCURACY ({headlineAcc?.headline_metric || "back-test"} MAPE)</p>
-            <p className={`text-right ${headlineAcc?.meets_target ? "text-green-500" : "text-yellow-500"}`}>
-              {arimaLoading || headlineAcc?.headline_mape == null
-                ? "..."
-                : `${headlineAcc.headline_mape.toFixed(1)}% (target < ${headlineAcc.target}%)`}
-            </p>
+            {(() => {
+              const isAll = !series || series.group === "all";
+              const target = headlineAcc?.target ?? 15;
+              const mapeVal = isAll
+                ? (headlineAcc?.headline_mape ?? series?.accuracy?.mape ?? null)
+                : (series?.accuracy?.mape ?? null);
+              const metricLabel = isAll
+                ? (headlineAcc?.headline_metric || "back-test")
+                : `${series.label} monthly`;
+              const meets = mapeVal != null && mapeVal < target;
+
+              return (
+                <>
+                  <p className="text-neutral-500">ACCURACY ({metricLabel} MAPE)</p>
+                  <p className={`text-right ${mapeVal == null ? "text-neutral-500" : meets ? "text-green-500" : "text-yellow-500"}`}>
+                    {arimaLoading
+                      ? "..."
+                      : mapeVal == null
+                      ? "n/a"
+                      : `${mapeVal.toFixed(1)}% (target < ${target}%)`}
+                  </p>
+                  {isAll && headlineAcc?.quarterly_mape != null && headlineAcc?.monthly_mape != null && (
+                    <>
+                      <p className="text-neutral-500">MONTHLY BACK-TEST MAPE</p>
+                      <p className={`text-right ${headlineAcc.monthly_mape < target ? "text-green-500" : "text-yellow-500"}`}>
+                        {`${headlineAcc.monthly_mape.toFixed(1)}%`}
+                      </p>
+                    </>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
       </div>
@@ -633,7 +646,7 @@ const Analytics = () => {
 
       {/* Detailed Analysis Modal */}
       {isModalOpen && forecast && series && (
-        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-[#111111] border border-neutral-800 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 relative text-white">
             <button 
               onClick={() => setIsModalOpen(false)} 
@@ -693,12 +706,49 @@ const Analytics = () => {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-neutral-800">
-                        {forecast.series.filter((s) => s.group !== "all").map((s) => (
-                          <tr key={s.group}>
-                            <td className="py-2 font-semibold text-white">{s.label}</td>
-                            <td className="py-2">{s.forecast.reduce((a, f) => a + f.predicted, 0)}</td>
-                            <td className="py-2 text-neutral-500">{s.model.name}</td>
-                            <td className="py-2 text-neutral-500">{accuracyText(s)}</td>
+                        {forecast.series.filter((s) => s.group !== "all").map((s) => {
+                          const sMape = s.accuracy?.mape;
+                          const target = headlineAcc?.target ?? 15;
+                          return (
+                            <tr key={s.group}>
+                              <td className="py-2 font-semibold text-white">{s.label}</td>
+                              <td className="py-2">{s.forecast.reduce((a, f) => a + f.predicted, 0)}</td>
+                              <td className="py-2 text-neutral-500">{s.model.name}</td>
+                              <td className={`py-2 font-semibold ${sMape == null ? "text-neutral-500" : sMape < target ? "text-green-500" : "text-yellow-500"}`}>
+                                {accuracyText(s)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Monthly rolling back-test for the selected series */}
+              {series?.accuracy?.test_details?.length > 0 && (
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
+                    Monthly rolling back-test ({series.label} · {series.accuracy.tests} tests, average MAPE {series.accuracy.mape?.toFixed(1)}%)
+                  </p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left">
+                      <thead className="text-[9px] uppercase font-bold text-neutral-500 border-b border-neutral-800">
+                        <tr>
+                          <th className="pb-2">Trained on</th>
+                          <th className="pb-2">Actual (next 6 months)</th>
+                          <th className="pb-2">Predicted</th>
+                          <th className="pb-2">MAPE</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-neutral-800">
+                        {series.accuracy.test_details.map((t) => (
+                          <tr key={t.train_size}>
+                            <td className="py-2 text-neutral-400">first {t.train_size} months</td>
+                            <td className="py-2">{t.actual.join(", ")}</td>
+                            <td className="py-2">{t.predicted.join(", ")}</td>
+                            <td className={`py-2 ${t.mape < (headlineAcc?.target ?? 15) ? "text-green-500" : "text-yellow-500"}`}>{t.mape.toFixed(1)}%</td>
                           </tr>
                         ))}
                       </tbody>
@@ -722,31 +772,35 @@ const Analytics = () => {
                       </div>
                     ))}
                   </div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
-                    Rolling back-test ({quarterly.accuracy.tests} tests, average MAPE {quarterly.accuracy.mape?.toFixed(1)}%)
-                  </p>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                      <thead className="text-[9px] uppercase font-bold text-neutral-500 border-b border-neutral-800">
-                        <tr>
-                          <th className="pb-2">Trained on</th>
-                          <th className="pb-2">Actual (next 2 quarters)</th>
-                          <th className="pb-2">Predicted</th>
-                          <th className="pb-2">MAPE</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-neutral-800">
-                        {quarterly.accuracy.test_details.map((t) => (
-                          <tr key={t.train_size}>
-                            <td className="py-2 text-neutral-400">first {t.train_size} quarters</td>
-                            <td className="py-2">{t.actual.join(", ")}</td>
-                            <td className="py-2">{t.predicted.join(", ")}</td>
-                            <td className={`py-2 ${t.mape < 15 ? "text-green-500" : "text-yellow-500"}`}>{t.mape.toFixed(1)}%</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  {quarterly.accuracy?.test_details?.length > 0 && (
+                    <>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
+                        Quarterly rolling back-test ({quarterly.accuracy.tests} tests, average MAPE {quarterly.accuracy.mape != null ? `${quarterly.accuracy.mape.toFixed(1)}%` : "n/a"})
+                      </p>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                          <thead className="text-[9px] uppercase font-bold text-neutral-500 border-b border-neutral-800">
+                            <tr>
+                              <th className="pb-2">Trained on</th>
+                              <th className="pb-2">Actual (next 2 quarters)</th>
+                              <th className="pb-2">Predicted</th>
+                              <th className="pb-2">MAPE</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-neutral-800">
+                            {quarterly.accuracy.test_details.map((t) => (
+                              <tr key={t.train_size}>
+                                <td className="py-2 text-neutral-400">first {t.train_size} quarters</td>
+                                <td className="py-2">{t.actual.join(", ")}</td>
+                                <td className="py-2">{t.predicted.join(", ")}</td>
+                                <td className={`py-2 ${t.mape < (headlineAcc?.target ?? 15) ? "text-green-500" : "text-yellow-500"}`}>{t.mape.toFixed(1)}%</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
 
@@ -776,7 +830,7 @@ const Analytics = () => {
                                 <p className={`font-semibold ${m.is_arima ? "text-red-400" : "text-white"}`}>{m.name}</p>
                                 <p className="text-[9px] text-neutral-500">{m.description}</p>
                               </td>
-                              <td className={`py-2 font-bold ${m.mape != null && m.mape < 15 ? "text-green-500" : "text-yellow-500"}`}>
+                              <td className={`py-2 font-bold ${m.mape == null ? "text-neutral-500" : m.mape < (headlineAcc?.target ?? 15) ? "text-green-500" : "text-yellow-500"}`}>
                                 {m.mape != null ? `${m.mape.toFixed(1)}%` : "n/a"}
                               </td>
                               <td className="py-2 text-[9px] text-neutral-500">
@@ -791,7 +845,9 @@ const Analytics = () => {
                     Every method is scored on the same cut-off points and the same quarters, so the averages are directly comparable.
                     {quarterly.baselines.arima_rank === 1
                       ? " ARIMA is the most accurate method on these tests."
-                      : ` ARIMA ranks ${quarterly.baselines.arima_rank} of ${quarterly.baselines.methods.length}; it also provides seasonal peaks, likely ranges and per-event-type forecasts that the simple methods do not.`}
+                      : quarterly.baselines.arima_rank != null
+                      ? ` ARIMA ranks ${quarterly.baselines.arima_rank} of ${quarterly.baselines.methods.length}; it also provides seasonal peaks, likely ranges and per-event-type forecasts that the simple methods do not.`
+                      : ""}
                   </p>
                 </div>
               )}
@@ -804,25 +860,150 @@ const Analytics = () => {
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {forecast.equipment_outlook.map((e) => (
-                      <div key={e.category} className="bg-[#161616] border border-neutral-800 rounded-lg p-3">
+                      <button
+                        type="button"
+                        key={e.category}
+                        onClick={() => setSelectedEquip(selectedEquip === e.category ? null : e.category)}
+                        className={`text-left bg-[#161616] border rounded-lg p-3 transition-colors hover:border-red-700 ${
+                          selectedEquip === e.category ? "border-red-600" : "border-neutral-800"
+                        }`}
+                      >
                         <p className="text-[9px] font-bold uppercase text-neutral-500">{e.category}</p>
                         <p className="text-lg font-black text-white">~{e.expected_events_peak}</p>
                         <p className="text-[9px] text-neutral-500">events in peak month · used in {e.share}% of events</p>
-                      </div>
+                        {e.units_forecast_peak != null && (
+                          <p className="text-[9px] text-neutral-400 mt-1">
+                            ~{e.units_forecast_peak} units (likely {e.units_lower_peak}–{e.units_upper_peak}) · {e.units_model}
+                            {e.units_mape != null ? ` · MAPE ${e.units_mape.toFixed(1)}%` : ""}
+                          </p>
+                        )}
+                        <p className="text-[9px] text-red-500 font-bold mt-2">
+                          {selectedEquip === e.category ? "Hide items ▲" : "View items in demand ▼"}
+                        </p>
+                      </button>
                     ))}
                   </div>
+
+                  {(() => {
+                    const e = forecast.equipment_outlook.find((x) => x.category === selectedEquip);
+                    if (!e) return null;
+                    const fmt = (v) => (v == null ? "–" : v >= 10 ? `~${Math.round(v)}` : v >= 1 ? `~${v.toFixed(1)}` : "less than 1");
+                    const peakMonth = formatMonth(forecast.summary.peak_period);
+
+                    // Explanation shown when the admin hovers over a column header
+                    const Header = ({ label, tip, align = "text-right" }) => (
+                      <th className={`py-1 font-bold ${align}`}>
+                        <span className="relative group inline-block cursor-help border-b border-dotted border-neutral-600">
+                          {label}
+                          <span className="pointer-events-none absolute z-30 hidden group-hover:block top-full mt-1 right-0 w-64 rounded-md border border-neutral-700 bg-black p-2 text-left text-[10px] font-normal normal-case leading-relaxed text-neutral-200 shadow-xl">
+                            {tip}
+                          </span>
+                        </span>
+                      </th>
+                    );
+
+                    return (
+                      <div className="mt-3 bg-[#121212] border border-red-900/50 rounded-lg p-4 space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-bold uppercase text-white">{e.category}: items most in demand</p>
+                            <p className="text-[9px] text-neutral-500">
+                              Based on {e.item_events} events from {e.item_window}. Units forecast for the peak month ({peakMonth}) and the
+                              next 6 months. Hover over an item or a column name for an explanation.
+                            </p>
+                          </div>
+                          <button type="button" onClick={() => setSelectedEquip(null)} className="text-neutral-500 hover:text-white">
+                            <X size={14} />
+                          </button>
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">From datasets</p>
+                          {e.items?.length ? (
+                            <table className="w-full text-[10px]">
+                              <thead>
+                                <tr className="text-neutral-500">
+                                  <Header
+                                    align="text-left"
+                                    label="Item"
+                                    tip={`The ${e.category} items borrowed most in the quotation dataset over ${e.item_window}, highest first. The small line shows each item's share of all ${e.category} units and how many events used it.`}
+                                  />
+                                  <Header
+                                    label="Peak month"
+                                    tip={`Estimated units needed in ${peakMonth}, the busiest month in the forecast. It is the category's ARIMA unit forecast multiplied by the item's share of units.`}
+                                  />
+                                  <Header
+                                    label="Next 6 mo"
+                                    tip="Estimated total units that will go out over the next 6 months, counting every event. Useful for planning maintenance, replacements and sub-rentals."
+                                  />
+                                  <Header
+                                    label="Per event"
+                                    tip="Average units borrowed by one event that uses this item. Two events on the same day need about twice this, so compare it with your stock for busy dates."
+                                  />
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {e.items.map((i) => (
+                                  <tr key={i.name} className="group border-t border-neutral-800 hover:bg-neutral-900">
+                                    <td className="relative py-1.5 pr-2 text-neutral-200 cursor-help">
+                                      {i.name}
+                                      <span className="block text-[9px] text-neutral-500">
+                                        {i.share_of_category_pct}% of category units · {i.events_recent} events
+                                      </span>
+                                      <span className="pointer-events-none absolute z-30 hidden group-hover:block left-0 top-full mt-1 w-80 rounded-md border border-neutral-700 bg-black p-3 text-[10px] leading-relaxed text-neutral-200 shadow-xl">
+                                        <span className="block font-bold text-white mb-1">{i.name}</span>
+                                        In {e.item_window}, this item made up <strong>{i.share_of_category_pct}%</strong> of all {e.category} units
+                                        borrowed and was used in <strong>{i.events_recent} of {e.item_events}</strong> events, usually{" "}
+                                        <strong>{i.avg_units_per_event}</strong> per event.
+                                        <span className="block mt-1">
+                                          The forecast expects about <strong>{fmt(i.forecast_units_peak)}</strong> unit(s) in {peakMonth} and{" "}
+                                          <strong>{fmt(i.forecast_units_total)}</strong> over the next 6 months.
+                                        </span>
+                                        <span className="block mt-1 text-neutral-400">
+                                          What to check: whether your stock covers at least {i.avg_units_per_event} per event on busy dates, and
+                                          whether units need maintenance or a sub-rental arranged before {peakMonth}.
+                                        </span>
+                                        <span className="block mt-1 text-yellow-500/90">Estimate only. The final decision is the admin's.</span>
+                                      </span>
+                                    </td>
+                                    <td className="py-1.5 text-right font-bold text-white">{fmt(i.forecast_units_peak).replace("less than 1", "<1")}</td>
+                                    <td className="py-1.5 text-right text-neutral-300">{fmt(i.forecast_units_total).replace("less than 1", "<1")}</td>
+                                    <td className="py-1.5 text-right text-neutral-400">{i.avg_units_per_event}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          ) : (
+                            <p className="text-[10px] text-neutral-500">No items recorded for this category in this period.</p>
+                          )}
+                        </div>
+
+                        <div className="bg-yellow-950/30 border border-yellow-800/60 rounded-md p-3">
+                          <p className="text-[10px] font-bold text-yellow-500 uppercase mb-1">Forecast only: decision-support tool</p>
+                          <p className="text-[10px] text-yellow-100/80 leading-relaxed">
+                            These quantities are estimates from past quotations and the ARIMA forecast, not guaranteed demand.
+                            Each item's figure is the category's forecast multiplied by that item's share of past units, so it can
+                            be off, especially for rarely used items. All decisions on purchasing, rentals, maintenance and staffing
+                            remain with the owner and the administrator. StreamSync only supports those decisions.
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
               {/* Model details */}
               <div className="bg-[#161616] border border-neutral-800 rounded-lg p-4 space-y-1">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">Model details</p>
-                <p><strong className="text-white">Model:</strong> {series.model.name}, selected automatically by lowest AIC ({series.model.aic})</p>
+                <p><strong className="text-white">Model:</strong> {series.model.name}{series.model.aic != null && <>, selected automatically by lowest AIC ({series.model.aic})</>}</p>
                 <p>
                   <strong className="text-white">Accuracy:</strong> {headlineAcc?.method}.{" "}
                   {headlineAcc?.quarterly_mape != null && <>Quarterly MAPE {headlineAcc.quarterly_mape.toFixed(1)}%; </>}
-                  month-by-month MAPE {accuracyText(forecast.series[0])}. Target MAPE &lt; {headlineAcc?.target}% on the{" "}
-                  {headlineAcc?.headline_metric} measure ({headlineAcc?.meets_target ? "met" : "not met"}).
+                  month-by-month MAPE {accuracyText(forecast.series[0])}
+                  {series.group !== "all" && <>; {series.label} MAPE {accuracyText(series)}</>}.{" "}
+                  Target MAPE &lt; {headlineAcc?.target ?? 15}% on the{" "}
+                  {headlineAcc?.headline_metric || "back-test"} measure ({headlineAcc?.meets_target ? "met" : "not met"}).
                 </p>
                 <p>
                   <strong className="text-white">Training data:</strong> {forecast.sources.history_start} to {forecast.sources.history_end} ·{" "}

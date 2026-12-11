@@ -1,9 +1,9 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ScrollToTopButton from "./components/ScrollToTopButton";
 
-// Page Imports
-import Home from "./pages/Home";
+// Auth Pages (small, loaded immediately)
 import LoginPage from "./pages/auth/Login";
 import RegisterPage from "./pages/auth/Register";
 import VerifyOtpPage from "./pages/auth/VerifyOtp.jsx";
@@ -11,19 +11,24 @@ import VerifyEmailPage from "./pages/auth/VerifyEmail";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 
-// Client Pages
-import ClientMain from "./pages/client/ClientMain";
-import ClientDashboard from "./pages/client/ClientDashboard";
-import BookingForm from "./pages/client/BookingForm"; // Ensure path matches your file
+// Role Portals (code-split so clients don't download admin/staff bundles)
+const ClientMain = lazy(() => import("./pages/client/ClientMain"));
+const ClientDashboard = lazy(() => import("./pages/client/ClientDashboard"));
+const BookingForm = lazy(() => import("./pages/client/BookingForm"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const StaffDashboard = lazy(() => import("./pages/staff/StaffDashboard"));
 
-// Admin & Staff Pages
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import StaffDashboard from "./pages/staff/StaffDashboard";
+const PageLoader = () => (
+  <div className="h-screen w-full bg-black text-neutral-400 flex items-center justify-center text-sm tracking-wide">
+    Loading StreamSync...
+  </div>
+);
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
         <Route path="/" element={<LoginPage />} />
 
         {/* Auth Routes */}
@@ -78,6 +83,8 @@ function App() {
           }
         />
       </Routes>
+      </Suspense>
+      <ScrollToTopButton />
     </BrowserRouter>
   );
 }

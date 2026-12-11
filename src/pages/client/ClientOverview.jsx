@@ -1,17 +1,72 @@
-import React from "react";
+import React, { useState } from "react";
 import { 
   CalendarDays, CheckCircle2, Clock, ArrowRight, 
-  Calendar, Video, FileText, CalendarPlus, CreditCard 
+  Calendar, Video, FileText, CalendarPlus, CreditCard, HelpCircle, X 
 } from "lucide-react";
 
+const GUIDE_KEY = "streamsync_client_guide_dismissed";
+
 const ClientOverview = ({ setActiveTab }) => {
+  const [showGuide, setShowGuide] = useState(() => localStorage.getItem(GUIDE_KEY) !== "1");
+
+  const dismissGuide = () => {
+    localStorage.setItem(GUIDE_KEY, "1");
+    setShowGuide(false);
+  };
+
   return (
     <div className="max-w-6xl mx-auto animation-fade-in">
       {/* Welcome Header */}
-      <div className="mb-10">
-        <h1 className="text-3xl font-black tracking-wide uppercase mb-2 text-neutral-900 dark:text-white">Welcome Back, Joash</h1>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">Here's an overview of your events and account activity.</p>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black tracking-wide uppercase mb-2 text-neutral-900 dark:text-white">Welcome Back, Joash</h1>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">Here's an overview of your events and account activity.</p>
+        </div>
+        {!showGuide && (
+          <button
+            type="button"
+            onClick={() => { localStorage.removeItem(GUIDE_KEY); setShowGuide(true); }}
+            className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-red-500 border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 transition"
+          >
+            <HelpCircle size={14} /> Quick Start Guide
+          </button>
+        )}
       </div>
+
+      {/* First-Time User Quick Start Guide */}
+      {showGuide && (
+        <div className="mb-8 bg-neutral-50 dark:bg-[#121212] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 relative">
+          <button
+            type="button"
+            aria-label="Dismiss guide"
+            onClick={dismissGuide}
+            className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
+          >
+            <X size={16} />
+          </button>
+          <p className="text-xs font-bold uppercase tracking-widest text-red-600 mb-3">
+            New to StreamSync? How Booking Works
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-white dark:bg-black/40 border border-neutral-200 dark:border-neutral-800">
+              <span className="font-bold text-red-600">1. Request Quote</span>
+              <p className="text-neutral-600 dark:text-neutral-400 mt-1">Select a package, date, and venue under Book Event.</p>
+            </div>
+            <div className="p-3 rounded-xl bg-white dark:bg-black/40 border border-neutral-200 dark:border-neutral-800">
+              <span className="font-bold text-red-600">2. Admin Approval</span>
+              <p className="text-neutral-600 dark:text-neutral-400 mt-1">Track approval status and download your contract in My Bookings.</p>
+            </div>
+            <div className="p-3 rounded-xl bg-white dark:bg-black/40 border border-neutral-200 dark:border-neutral-800">
+              <span className="font-bold text-red-600">3. Pay via QR</span>
+              <p className="text-neutral-600 dark:text-neutral-400 mt-1">Upload your 50% downpayment proof within 48 hours under Billing.</p>
+            </div>
+            <div className="p-3 rounded-xl bg-white dark:bg-black/40 border border-neutral-200 dark:border-neutral-800">
+              <span className="font-bold text-red-600">4. Event Ready</span>
+              <p className="text-neutral-600 dark:text-neutral-400 mt-1">Receive confirmation and ask the AI Chatbot anytime for help.</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   Mail,
@@ -9,6 +9,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { supabase } from "../../supabaseClient";
+import { apiFetch } from "../../lib/api";
 import heroImage from "../../assets/hero.png";
 
 const LoginPage = () => {
@@ -23,6 +24,36 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaUserId, setMfaUserId] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaStatus, setMfaStatus] = useState("");
+  const mfaRefs = useRef([]);
+
+  const handleMfaDigitChange = (idx, raw) => {
+    const digit = raw.replace(/\D/g, "").slice(-1);
+    const digits = mfaCode.padEnd(6, " ").split("");
+    digits[idx] = digit || " ";
+    const next = digits.join("").replace(/\s+$/g, "").replace(/\s/g, "");
+    setMfaCode(next);
+    if (digit && idx < 5) {
+      mfaRefs.current[idx + 1]?.focus();
+    }
+  };
+
+  const handleMfaKeyDown = (idx, e) => {
+    if (e.key === "Backspace" && !mfaCode[idx] && idx > 0) {
+      mfaRefs.current[idx - 1]?.focus();
+    }
+  };
+
+  const handleMfaPaste = (e) => {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    setMfaCode(pasted);
+    mfaRefs.current[Math.min(pasted.length, 6) - 1]?.focus();
+  };
 
   // Auto-hide the success banner after 5 seconds and clear router state
   useEffect(() => {
@@ -57,7 +88,7 @@ const LoginPage = () => {
 
     // 2. CHECK METADATA FIRST (This is where Admin/Staff/Client roles are safely stored!)
     let userRole = (
-      authData.user.user_metadata?.role || "client"
+      authData.user.app_metadata?.role || "client"
     ).toLowerCase();
 
     // 3. If not in metadata, check the public users table as a backup
@@ -78,13 +109,52 @@ const LoginPage = () => {
 
     // Route based on the role found
     if (normalizedRole === "admin") {
-      navigate("/admin/dashboard");
+      try {
+        const res = await apiFetch("/otp/admin-mfa/send", { method: "POST" });
+        setMfaUserId(userId);
+        setMfaRequired(true);
+        setMfaStatus(`A 6-digit MFA code was sent to ${res.email || email}.`);
+      } catch (err) {
+        await supabase.auth.signOut();
+        setErrorMessage(err.message || "Could not send Admin MFA verification code.");
+      }
+      setLoading(false);
+      return;
     } else if (normalizedRole === "staff") {
       navigate("/staff/dashboard");
     } else {
       console.log("DEBUG: Forcing hard redirect to /client-main");
       // Forces a clean window load to prevent router/history loop back to dashboard
       window.location.href = "/client-main";
+    }
+  };
+
+  const handleVerifyMfa = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMessage("");
+    try {
+      await apiFetch("/otp/admin-mfa/verify", {
+        method: "POST",
+        body: { code: mfaCode.trim() },
+      });
+      sessionStorage.setItem("streamsync_admin_mfa", mfaUserId);
+      navigate("/admin/dashboard");
+    } catch (err) {
+      setErrorMessage(err.message || "Invalid MFA code.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendMfa = async () => {
+    setErrorMessage("");
+    setMfaStatus("");
+    try {
+      const res = await apiFetch("/otp/admin-mfa/send", { method: "POST" });
+      setMfaStatus(`A new 6-digit MFA code was sent to ${res.email || email}.`);
+    } catch (err) {
+      setErrorMessage(err.message || "Could not resend MFA code.");
     }
   };
 
@@ -129,6 +199,67 @@ const LoginPage = () => {
             </div>
           )}
 
+          {mfaRequired ? (
+            <form onSubmit={handleVerifyMfa} className="space-y-6">
+              {errorMessage && (
+                <div className="p-3 bg-red-950/40 border border-red-800 rounded-xl text-red-500 text-sm text-center">
+                  {errorMessage}
+                </div>
+              )}
+              {mfaStatus && (
+                <div className="p-3 bg-neutral-900 border border-neutral-700 rounded-xl text-neutral-300 text-sm text-center">
+                  {mfaStatus}
+                </div>
+              )}
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-neutral-300 text-center">
+                  Admin MFA Verification Code
+                </label>
+                <div className="flex items-center justify-center gap-2 sm:gap-3" onPaste={handleMfaPaste}>
+                  {[0, 1, 2, 3, 4, 5].map((idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => (mfaRefs.current[idx] = el)}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      aria-label={`MFA digit ${idx + 1}`}
+                      value={mfaCode[idx] || ""}
+                      onChange={(e) => handleMfaDigitChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleMfaKeyDown(idx, e)}
+                      className={`w-11 h-14 sm:w-12 sm:h-14 bg-neutral-900 border rounded-xl text-white text-center text-xl font-bold transition focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/30 ${
+                        mfaCode[idx] ? "border-red-600/80" : "border-neutral-800"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={loading || mfaCode.length !== 6}
+                className="w-full py-3.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 rounded-xl font-semibold text-white transition"
+              >
+                {loading ? "Verifying..." : "Verify & Enter Admin Dashboard"}
+              </button>
+              <div className="flex items-center justify-between text-xs text-neutral-400">
+                <button type="button" onClick={handleResendMfa} className="hover:text-white underline">
+                  Resend code
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await supabase.auth.signOut();
+                    setMfaRequired(false);
+                    setMfaCode("");
+                    setErrorMessage("");
+                  }}
+                  className="hover:text-white underline"
+                >
+                  Cancel sign-in
+                </button>
+              </div>
+            </form>
+          ) : (
           <form onSubmit={handleLogin} className="space-y-6">
             {/* Error Message Display */}
             {errorMessage && (
@@ -210,6 +341,7 @@ const LoginPage = () => {
               {loading ? "SIGNING IN..." : "SIGN IN"}
             </button>
           </form>
+          )}
 
           <div className="mt-10 text-center text-sm text-neutral-400">
             Don't have an account?{" "}
