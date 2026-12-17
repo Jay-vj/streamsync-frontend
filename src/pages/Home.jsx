@@ -58,7 +58,7 @@ import eventsCtaBg from "../assets/testpicture.jpg";
 
 const API_BASE =
   import.meta.env.VITE_API_URL ||
-  "https://streamsync-backend-4cn7.onrender.com";
+  "https://streamsync-api-hdbgbvfagvh5bzga.eastasia-01.azurewebsites.net";
 
 const promoIcons = [Clock, Gift, Tag];
 const promoImages = [promoEarlyBird, promoWedding, promoWebinar];
